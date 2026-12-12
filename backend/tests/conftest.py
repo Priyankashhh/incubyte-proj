@@ -3,11 +3,12 @@ import os
 import pytest
 
 from app.config import Settings
+from tests.db_guard import unsafe_reason
 
 _settings = Settings()
-if not _settings.test_database_url or _settings.test_database_url == _settings.database_url:
-    # Tests wipe tables, so they must never share the development database.
-    raise pytest.UsageError("TEST_DATABASE_URL must be set and differ from DATABASE_URL")
+# Tests wipe tables, so they must never share the development database.
+if _reason := unsafe_reason(_settings.database_url, _settings.test_database_url):
+    raise pytest.UsageError(_reason)
 os.environ["DATABASE_URL"] = _settings.test_database_url
 
 from fastapi.testclient import TestClient
@@ -17,7 +18,7 @@ from app.database import engine
 from app.main import app
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def database_is_reachable():
     """A database that is down is a setup error, not a failing ("red") test."""
     try:
@@ -28,6 +29,6 @@ def database_is_reachable():
 
 
 @pytest.fixture
-def client():
+def client(database_is_reachable):
     with TestClient(app) as test_client:
         yield test_client
