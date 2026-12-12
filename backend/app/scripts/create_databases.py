@@ -35,4 +35,11 @@ if __name__ == "__main__":
     settings = get_settings()
     for database_url in (settings.database_url, settings.test_database_url):
         if database_url:
-            create_database(database_url)
+            try:
+                create_database(database_url)
+            except psycopg.Error as error:
+                # The error text is not printed: it can contain parts of the connection URL.
+                raise SystemExit(
+                    f"Could not reach PostgreSQL ({type(error).__name__}). "
+                    "Check that it is running and the URLs in backend/.env."
+                ) from None

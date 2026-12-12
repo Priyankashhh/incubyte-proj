@@ -25,7 +25,12 @@ def database_is_reachable():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
     except Exception as error:
-        pytest.exit(f"Test database is not reachable: {error}", returncode=2)
+        # The error text is not printed: it can contain parts of the connection URL.
+        pytest.exit(
+            f"Test database is not reachable ({type(error).__name__}). "
+            "Check that PostgreSQL is running and the URLs in backend/.env.",
+            returncode=2,
+        )
 
 
 @pytest.fixture

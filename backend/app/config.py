@@ -1,14 +1,19 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
     """Configuration from environment variables, falling back to backend/.env."""
 
-    model_config = SettingsConfigDict(env_file=Path(__file__).parent.parent / ".env")
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).parent.parent / ".env",
+        # Validation errors would otherwise echo the password and the JWT secret.
+        hide_input_in_errors=True,
+    )
 
     database_url: str
     test_database_url: str = ""
@@ -16,6 +21,19 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     token_minutes: int = 60
     cors_origins: str = "http://localhost:5173"
+
+    @field_validator("database_url", "test_database_url")
+    @classmethod
+    def url_must_be_safe_to_use(cls, url: str) -> str:
+        # An unencoded "@" moves part of the password into the host name, which errors print.
+        if url.count("@") > 1:
+            raise ValueError("URL-encode special characters in the password (@ is %40)")
+        if url:
+            try:
+                make_url(url)
+            except Exception:
+                raise ValueError("not a valid database URL") from None
+        return url
 
 
 @lru_cache
