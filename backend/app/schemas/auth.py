@@ -1,16 +1,33 @@
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    StringConstraints,
+)
 
 # EmailStr already trims surrounding spaces.
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
+def password_fits_bcrypt(password: str) -> str:
+    # bcrypt's 72 limit counts bytes, not characters.
+    if not 8 <= len(password.encode()) <= 72:
+        raise ValueError("Password must be 8 to 72 bytes long")
+    return password
+
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Password = Annotated[str, AfterValidator(password_fits_bcrypt)]
+
+
 class RegisterRequest(BaseModel):
     # No role field: an extra "role" in the body is ignored, so nobody can register as admin.
-    name: str
+    name: Name
     email: Email
-    password: str
+    password: Password
 
 
 class UserResponse(BaseModel):
