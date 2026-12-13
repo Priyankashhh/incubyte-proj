@@ -11,8 +11,9 @@ def add(db: Session, event: Event) -> None:
     db.add(event)
 
 
-def get_by_id(db: Session, event_id: int) -> Event | None:
-    return db.get(Event, event_id)
+def get_by_id(db: Session, event_id: int, *, lock: bool = False) -> Event | None:
+    # lock: SELECT ... FOR UPDATE, held until the transaction ends
+    return db.get(Event, event_id, with_for_update=lock)
 
 
 def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:

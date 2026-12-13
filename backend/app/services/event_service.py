@@ -42,8 +42,8 @@ def create(db: Session, data: EventCreate) -> Event:
     return event
 
 
-def _get(db: Session, event_id: int) -> Event:
-    event = event_repository.get_by_id(db, event_id)
+def _get(db: Session, event_id: int, *, lock: bool = False) -> Event:
+    event = event_repository.get_by_id(db, event_id, lock=lock)
     if event is None:
         raise EventNotFound
     return event
@@ -76,7 +76,8 @@ def delete(db: Session, event_id: int) -> None:
 
 
 def add_seats(db: Session, event_id: int, seats: int) -> Event:
-    event = _get(db, event_id)
+    event = _get(db, event_id, lock=True)
+    _require_not_started(event)
     # Added inside the database, so two simultaneous requests cannot overwrite each other.
     event.seats_available = Event.seats_available + seats
     db.commit()
