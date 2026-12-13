@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import EventDetails from "../components/EventDetails.jsx";
 import Hero from "../components/Hero.jsx";
+import NearYou from "../components/NearYou.jsx";
 import SearchSection from "../components/SearchSection.jsx";
 import { useLoad } from "../lib/useLoad.js";
 
@@ -27,6 +28,7 @@ export default function Events() {
   return (
     <>
       <Hero events={events} onOpen={open} />
+      <NearYou events={events ?? []} onOpen={open} />
       <SearchSection
         cities={cities}
         events={query ? results.data : events}
