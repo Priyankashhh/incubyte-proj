@@ -27,3 +27,7 @@ def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
     db.refresh(booking)
     db.commit()
     return booking
+
+
+def list_for(db: Session, user_id: int) -> list[Booking]:
+    return booking_repository.for_user(db, user_id)
