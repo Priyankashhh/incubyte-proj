@@ -69,3 +69,12 @@ def test_register_rejects_invalid_input(client, overrides):
 @pytest.mark.parametrize("password", ["a" * 8, "a" * 72])
 def test_register_accepts_passwords_at_the_limits(client, password):
     assert register(client, password=password).status_code == 201
+
+
+def test_validation_errors_use_a_string_detail_without_echoing_the_password(client):
+    response = register(client, password="s3cret!")
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": "password: Value error, Password must be 8 to 72 bytes long"
+    }
