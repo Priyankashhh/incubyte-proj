@@ -150,3 +150,14 @@ def test_an_update_with_a_forbidden_or_invalid_field_is_a_422(client, admin, cha
 
     assert response.status_code == 422
     assert client.get("/api/events", headers=admin).json() == [event]
+
+
+def test_an_update_cannot_take_another_events_code(client, admin):
+    create(client, admin)
+    other = create(client, admin, code="JAZZ-1").json()
+
+    assert update(client, admin, other["id"], code="JAZZ-1").status_code == 200
+    response = update(client, admin, other["id"], code="ROCK-1")
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event code is already in use"}
