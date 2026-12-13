@@ -71,7 +71,7 @@ class EventUpdate(BaseModel):
 
 
 class AddSeatsRequest(BaseModel):
-    seats: int
+    seats: Annotated[int, Field(strict=True, ge=1, le=1_000_000)]
 
 
 class EventSearch(BaseModel):
