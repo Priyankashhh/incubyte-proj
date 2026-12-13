@@ -54,6 +54,10 @@ class EventHasBookings(DomainError):
     detail = "Event has bookings and cannot be deleted"
 
 
+class NotEnoughSeats(DomainError):
+    detail = "Not enough seats available"
+
+
 class TooManySeats(DomainError):
     detail = "Too many seats for one event"
 
