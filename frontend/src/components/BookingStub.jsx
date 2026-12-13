@@ -2,7 +2,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 
 import { api } from "../api/client.js";
-import { bookingRef, hasStarted, money, when } from "../lib/format.js";
+import { bookingRef, hasStarted, money, seats, when } from "../lib/format.js";
 import Stamp from "./Stamp.jsx";
 
 export default function BookingStub({ booking, onChanged, onError }) {
@@ -32,7 +32,7 @@ export default function BookingStub({ booking, onChanged, onError }) {
           <p className="mt-2 break-words">{event.venue}</p>
           <p className="font-mono text-sm">{when(event.starts_at)}</p>
           <p className="mt-3 flex flex-wrap items-center gap-3 font-mono">
-            <span className="tag">{booking.tickets === 1 ? "1 seat" : `${booking.tickets} seats`}</span>
+            <span className="tag">{seats(booking.tickets)}</span>
             <span className="font-bold tabular-nums">
               <span className="sr-only">Total paid </span>
               <span>{money(booking.total_price)}</span>

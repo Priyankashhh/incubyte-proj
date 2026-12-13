@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client.js";
 import EventForm from "../components/EventForm.jsx";
 import LoadState from "../components/LoadState.jsx";
-import { money, place, when } from "../lib/format.js";
+import { money, place, seats as seatCount, when } from "../lib/format.js";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function AdminEvents() {
@@ -89,7 +89,7 @@ export default function AdminEvents() {
                 <span className="font-bold">{event.code}</span>, {when(event.starts_at)}
               </p>
               <p className="font-mono text-sm tabular-nums">
-                Price {money(event.price)}, {event.seats_available} seats left
+                Price {money(event.price)}, {seatCount(event.seats_available)} left
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-3">

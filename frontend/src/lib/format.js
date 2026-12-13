@@ -18,6 +18,8 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
 /** Shown in the visitor's own time zone. */
 export const when = (iso) => dateTime.format(new Date(iso));
 
+export const seats = (count) => (count === 1 ? "1 seat" : `${count} seats`);
+
 export const hasStarted = (iso) => new Date(iso) <= new Date();
 
 export const place = (event) => [event.venue, event.city].filter(Boolean).join(", ");

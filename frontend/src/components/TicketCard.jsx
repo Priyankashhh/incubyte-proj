@@ -1,4 +1,4 @@
-import { hasStarted, money, place, when } from "../lib/format.js";
+import { hasStarted, money, place, seats, when } from "../lib/format.js";
 import Stamp from "./Stamp.jsx";
 
 export default function TicketCard({ event, onOpen }) {
@@ -29,7 +29,7 @@ export default function TicketCard({ event, onOpen }) {
               <Stamp>{soldOut ? "Sold out" : "Started"}</Stamp>
             </p>
           ) : (
-            <p className="font-mono text-xs">{event.seats_available} seats left</p>
+            <p className="font-mono text-xs">{`${seats(event.seats_available)} left`}</p>
           )}
           <button
             type="button"
