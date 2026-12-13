@@ -20,7 +20,7 @@ test("S5-03 shows ticket cards for the next four upcoming events", async () => {
   expect(cards).toHaveLength(4);
   const first = within(cards[0]);
   expect(first.getByRole("heading", { name: "Monsoon Jazz" })).toBeTruthy();
-  for (const text of ["EV-1", "Blue Frog, Pune", "750.00", "10 seats left"]) {
+  for (const text of ["EV-1", "Blue Frog, Pune", "₹750.00", "10 seats left"]) {
     expect(first.getByText(text)).toBeTruthy();
   }
   expect(first.getByRole("button", { name: "Book Monsoon Jazz" }).disabled).toBe(false);

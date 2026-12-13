@@ -21,7 +21,7 @@ test("S5-06 See more opens the event details under labelled facts", async () => 
   for (const label of ["Date", "Venue", "City", "Category", "Price", "Seats"]) {
     expect(dialog.getByText(label, { selector: "dt" })).toBeTruthy();
   }
-  for (const value of ["Town Hall", "Pune", "Concert", "250.00"]) {
+  for (const value of ["Town Hall", "Pune", "Concert", "₹250.00"]) {
     expect(dialog.getByText(value, { selector: "dd" })).toBeTruthy();
   }
 
@@ -67,7 +67,7 @@ test("S5-07 previews the total and books the chosen number of tickets", async ()
   expect(document.activeElement).toBe(count());
 
   await type(user, "3");
-  expect(dialog.getByText("Total 1497.00")).toBeTruthy();
+  expect(dialog.getByText("Total ₹1497.00")).toBeTruthy();
   await user.click(confirm());
 
   expect((await dialog.findByRole("status")).textContent).toContain("TKT-EV-1-000042");

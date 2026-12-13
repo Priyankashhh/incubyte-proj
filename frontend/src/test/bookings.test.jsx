@@ -25,7 +25,7 @@ test("S5-08 shows a ticket stub with event info, locked total, reference and QR"
 
   const stub = within(await (await section("Confirmed")).findByRole("article"));
 
-  for (const text of ["Event 1", "Town Hall", "2 seats", "998.00", "TKT-EV-1-000007"]) {
+  for (const text of ["Event 1", "Town Hall", "2 seats", "₹998.00", "TKT-EV-1-000007"]) {
     expect(stub.getByText(text)).toBeTruthy();
   }
   expect(stub.getByTestId("qr").dataset.value).toBe("TKT-EV-1-000007");
