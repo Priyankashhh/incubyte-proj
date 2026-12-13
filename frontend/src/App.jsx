@@ -1,6 +1,7 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
+import Events from "./pages/Events.jsx";
 import Login from "./pages/Login.jsx";
 
 function RequireLogin() {
@@ -13,7 +14,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<RequireLogin />}>
-          <Route path="*" element={null} />
+          <Route path="/" element={<Events />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </AuthProvider>
