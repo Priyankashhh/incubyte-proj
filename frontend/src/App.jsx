@@ -12,7 +12,8 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<Login key="login" />} />
+        <Route path="/register" element={<Login key="register" register />} />
         <Route element={<RequireLogin />}>
           <Route path="/" element={<Events />} />
           <Route path="*" element={<Navigate to="/" replace />} />
