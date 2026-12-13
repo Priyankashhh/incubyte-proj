@@ -31,6 +31,11 @@ class NotAdmin(DomainError):
     detail = "Admin access required"
 
 
+class DuplicateEventCode(DomainError):
+    status_code = 409
+    detail = "Event code is already in use"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:
