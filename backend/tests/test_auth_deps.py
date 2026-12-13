@@ -7,7 +7,7 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from app.api.deps import current_user
+from app.api.deps import current_user, require_admin
 from app.config import get_settings
 from app.database import engine
 from app.main import create_app
@@ -22,6 +22,10 @@ def probe(client):
     @app.get("/probe/me")
     def me(user: Annotated[object, Depends(current_user)]) -> dict[str, str | None]:
         return {"email": getattr(user, "email", None)}
+
+    @app.get("/probe/admin", dependencies=[Depends(require_admin)])
+    def admin_only() -> None:
+        return None
 
     with TestClient(app) as probe_client:
         yield probe_client
@@ -81,3 +85,23 @@ def test_a_token_of_a_deleted_user_is_refused(probe):
         connection.execute(text("DELETE FROM users"))
 
     assert_refused(probe.get("/probe/me", headers=bearer(token)))
+
+
+def set_role(role):
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE users SET role = :role"), {"role": role})
+
+
+@pytest.mark.parametrize("role, status", [("admin", 200), ("user", 403)])
+def test_admin_routes_follow_the_role_in_the_database(probe, role, status):
+    register(probe)
+    # The token is issued while the user is an admin; a later demotion must still apply.
+    set_role("admin")
+    token = login(probe).json()["access_token"]
+    set_role(role)
+
+    assert probe.get("/probe/admin", headers=bearer(token)).status_code == status
+
+
+def test_admin_routes_refuse_anonymous_requests(probe):
+    assert_refused(probe.get("/probe/admin"))

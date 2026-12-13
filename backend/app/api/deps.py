@@ -17,3 +17,7 @@ def current_user(
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
     return auth_service.user_from_token(db, credentials.credentials if credentials else None)
+
+
+def require_admin(user: Annotated[User, Depends(current_user)]) -> User:
+    return user
