@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
+import pytest
 from sqlalchemy import event as sqlalchemy_event
 from sqlalchemy import func, select
 
@@ -88,3 +89,38 @@ def test_cancelling_locks_the_event_before_the_booking(client):
 
     # The same order as booking takes, so the two can never deadlock.
     assert locked == ["events", "bookings"]
+
+
+# Far more requests than the pool has connections (15) or the server has threads (40).
+BURST = 100
+
+
+@pytest.mark.parametrize(
+    "send, status",
+    [
+        (lambda client, user, event_id: client.get("/api/events", headers=user), 200),
+        (lambda client, user, event_id: client.get("/api/bookings/me", headers=user), 200),
+        (
+            lambda client, user, event_id: client.post(
+                f"/api/events/{event_id}/book", json={"tickets": 1}, headers=user
+            ),
+            201,
+        ),
+        (
+            lambda client, user, event_id: client.post(
+                "/api/auth/login",
+                json={"email": "user@example.com", "password": "correct-horse"},
+            ),
+            200,
+        ),
+    ],
+    ids=["list-events", "my-bookings", "book", "login"],
+)
+def test_a_burst_of_requests_is_served_without_running_out_of_connections(client, send, status):
+    user = auth_headers(client)
+    event_id = insert_event(seats_available=BURST)
+
+    with ThreadPoolExecutor(BURST) as pool:
+        statuses = list(pool.map(lambda _: send(client, user, event_id).status_code, range(BURST)))
+
+    assert statuses == [status] * BURST
