@@ -1,5 +1,7 @@
 import pytest
+from sqlalchemy import text
 
+from app.database import engine
 from tests.helpers import auth_headers, days_from_now, insert_booking, insert_event
 
 
@@ -82,3 +84,19 @@ def test_a_booking_cannot_be_cancelled_once_the_event_has_started(client, user):
 
     assert response.status_code == 400
     assert response.json() == {"detail": "Event has already started"}
+
+
+def test_returning_seats_cannot_overflow_the_column(client, user):
+    event_id = insert_event(seats_available=10)
+    booking = book(client, user, event_id, 3)
+    admin = auth_headers(client, "admin")
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE events SET seats_available = :n"), {"n": 2**31 - 2})
+
+    response = cancel(client, user, booking["id"])
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Too many seats for one event"}
+    assert seats_of(client, admin) == 2**31 - 2
+    mine = client.get("/api/bookings/me", headers=user).json()
+    assert mine[0]["status"] == "confirmed"
