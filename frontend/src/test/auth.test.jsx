@@ -9,14 +9,14 @@ test("S5-02 sends a logged-out visitor to the login page", async () => {
 
   renderApp("/bookings");
 
-  expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Let's Go" })).toBeTruthy();
   expect(calls).toHaveLength(0);
 });
 
 async function fillLogin(user, password) {
   await user.type(screen.getByLabelText("Email"), "ana@example.com");
   await user.type(screen.getByLabelText("Password"), password);
-  await user.click(screen.getByRole("button", { name: "Log in" }));
+  await user.click(screen.getByRole("button", { name: "Let's Go" }));
 }
 
 test("S5-01 logs in and stores the session", async () => {
@@ -29,7 +29,7 @@ test("S5-01 logs in and stores the session", async () => {
 
   await fillLogin(user, "password123");
 
-  expect(await screen.findByRole("heading", { name: "You are invited" })).toBeTruthy();
+  expect(await screen.findByRole("region", { name: "Next up" })).toBeTruthy();
   expect(JSON.parse(localStorage.getItem("session"))).toEqual({ token: "abc", role: "user" });
   expect(calls[0].body).toEqual({ email: "ana@example.com", password: "password123" });
 });
@@ -42,7 +42,7 @@ test("S5-01 shows the server message for a wrong password", async () => {
   await fillLogin(user, "wrong-password");
 
   expect((await screen.findByRole("alert")).textContent).toBe("Incorrect email or password");
-  expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Let's Go" })).toBeTruthy();
 });
 
 test("S5-01 registers, logs in and opens the events page", async () => {
@@ -57,9 +57,9 @@ test("S5-01 registers, logs in and opens the events page", async () => {
   await user.type(screen.getByLabelText("Name"), "Ana");
   await user.type(screen.getByLabelText("Email"), "ana@example.com");
   await user.type(screen.getByLabelText("Password"), "password123");
-  await user.click(screen.getByRole("button", { name: "Create account" }));
+  await user.click(screen.getByRole("button", { name: "Create Pass" }));
 
-  expect(await screen.findByRole("heading", { name: "You are invited" })).toBeTruthy();
+  expect(await screen.findByRole("region", { name: "Next up" })).toBeTruthy();
   expect(calls[0].body).toEqual({ name: "Ana", email: "ana@example.com", password: "password123" });
   expect(calls[1].path).toBe("/api/auth/login");
 });
@@ -69,7 +69,7 @@ test("S5-02 clears the session and returns to login when the API answers 401", a
 
   renderApp("/", { role: "user" });
 
-  expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Let's Go" })).toBeTruthy();
   expect(localStorage.getItem("session")).toBeNull();
 });
 
@@ -80,7 +80,7 @@ test("S5-02 logs out from the masthead", async () => {
 
   await user.click(screen.getByRole("button", { name: "Log out" }));
 
-  expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Let's Go" })).toBeTruthy();
   expect(localStorage.getItem("session")).toBeNull();
 });
 
@@ -93,4 +93,18 @@ test("S5-10 shows the Admin link to admins only", () => {
 
   renderApp("/", { role: "admin" });
   expect(screen.getByRole("link", { name: "Admin" })).toBeTruthy();
+});
+
+test("S5-01 switches between Log In and Sign Up with the segmented toggle", async () => {
+  mockApi({});
+  const user = userEvent.setup();
+  renderApp("/login");
+  expect(screen.getByRole("heading", { name: "Your night starts here" })).toBeTruthy();
+
+  await user.click(screen.getByRole("link", { name: "Sign Up" }));
+
+  expect(screen.getByRole("link", { name: "Sign Up" }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByLabelText("Name")).toBeTruthy();
+  await user.click(screen.getByRole("link", { name: "Log In" }));
+  expect(screen.queryByLabelText("Name")).toBeNull();
 });
