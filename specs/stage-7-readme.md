@@ -36,5 +36,5 @@ A reviewer can understand, run and judge the project from the repository alone.
 
 ## 7. Verification Notes (2026-12-13)
 - Fresh clone at `19bc3aa`: ruff clean, 171 backend tests (94% coverage), 72 frontend tests, build succeeded. `create_admin`, `seed_demo` and the two dev servers were not run there (S7-01 stays unchecked).
-- Pending from the author: live URLs, demo admin password (S7-02), screenshots in `docs/screenshots/` (S7-03), Gemini line and reflection (S7-05).
+- Live check (2026-12-13): `/api/health` and `/docs` answer 200, a Vercel deep link loads, CORS allows the Vercel origin and the bundle calls the Render API. No login was tried. Still pending: the demo admin password (S7-02).
 - S7-06: the Stage 6 transcript was missing and four others were cut short; all were copied in full from the local session files. The Stage 7 transcript is still to be exported when the session ends. Gemini sessions are not in `prompts/`.

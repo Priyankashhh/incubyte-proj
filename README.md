@@ -4,9 +4,9 @@
 
 | What | Link |
 |---|---|
-| Frontend (Vercel) | `<LIVE_VERCEL_URL>` |
-| Backend API (Render) | `<LIVE_RENDER_URL>` |
-| Interactive API docs | `<LIVE_RENDER_URL>/docs` |
+| Frontend (Vercel) | <https://incubyte-proj.vercel.app> |
+| Backend API (Render) | <https://incubyte-proj.onrender.com> (health check: [`/api/health`](https://incubyte-proj.onrender.com/api/health)) |
+| Interactive API docs | <https://incubyte-proj.onrender.com/docs> |
 
 > Render's free tier sleeps when idle, so the first request can take about 30–50 seconds.
 
@@ -163,11 +163,29 @@ tests and builds the frontend on Node 20.
 
 ## Screenshots
 
-![Events home page](docs/screenshots/hero.png)
+### Log in and sign up
 
-![My bookings with QR tickets](docs/screenshots/bookings-qr.png)
+![Login page](docs/screenshots/login.png)
 
-![Admin dashboard](docs/screenshots/admin.png)
+### Events
+
+![Events home page with the featured TV wall](docs/screenshots/hero.png)
+
+![Search, city filters and upcoming events](docs/screenshots/hero2.png)
+
+![Event cards, including a sold-out event](docs/screenshots/hero3.png)
+
+![Artists in your district](docs/screenshots/hero4.png)
+
+### My bookings
+
+![Confirmed tickets with QR codes](docs/screenshots/bookings.png)
+
+![Cancelled bookings](docs/screenshots/bookings2.png)
+
+### Admin
+
+![Admin dashboard for managing events](docs/screenshots/admin.png)
 
 ## My AI Usage
 
@@ -179,9 +197,9 @@ tests and builds the frontend on Node 20.
     Ponytail code review.
   - A fact-forcing hook that made the assistant state what a command was for before running it.
   - AI-assisted commits carry a `Co-authored-by: Claude Code` trailer.
-- **Gemini** was also used: `[PRIYANKA: one line on what you used Gemini for]`
+- **Gemini** was used for architecture review and prompt planning.
 - The unedited Claude Code session transcripts are in [`prompts/`](prompts/).
 
 ### My reflection
 
-> **[MY PERSONAL REFLECTION — TO BE WRITTEN BY PRIYANKA]**
+AI tools (Claude Code for implementation and Gemini for architecture review and prompt planning) helped me stay disciplined with strict test-first development across seven stages—writing specs, failing tests against a real PostgreSQL test database, and minimal code to pass. I learned quickly not to rely on AI verification alone: Claude only previewed the frontend with stand-in data, and its first Stage 5 UI felt flat and monotonous, so I redirected the design toward a dark-maroon poster aesthetic, added an explicit order review and cancellation policy, and manually tested the full flows against my live FastAPI backend. I owned the workflow and product decisions throughout—running one stage per feature branch, enforcing --no-ff merges without rewriting history, approving Stage 4's row-locking and overflow rules, and keeping review fixes scoped to Critical and High findings (such as the connection-pool stall under burst load) to stay on schedule. Deploying live on Neon, Render, and Vercel also taught me how much environment configuration matters, from fixing Render's uv start command to wiring CORS and verifying production seeding safely. Next time, I would deploy a thin end-to-end slice much earlier in the day and double-check transcript exports right after each stage instead of rushing deployment and wrap-up in the final hour.
