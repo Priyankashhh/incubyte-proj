@@ -31,3 +31,12 @@ def test_register_cannot_create_an_admin(client):
 
     assert response.status_code == 201
     assert response.json()["role"] == "user"
+
+
+def test_register_rejects_an_email_that_is_already_taken(client):
+    register(client)
+
+    response = register(client)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Email is already registered"}
