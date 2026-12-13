@@ -1,15 +1,14 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import CategoryStrip from "../components/CategoryStrip.jsx";
 import EventBookingModal from "../components/EventBookingModal.jsx";
 import EventGrid from "../components/EventGrid.jsx";
-import Hero from "../components/Hero.jsx";
 import LoadState from "../components/LoadState.jsx";
 import NearYou from "../components/NearYou.jsx";
 import SearchSection from "../components/SearchSection.jsx";
 import Spotlight from "../components/Spotlight.jsx";
+import TvWallHero from "../components/TvWallHero.jsx";
 import Waking from "../components/Waking.jsx";
 import { isIn } from "../lib/cities.js";
 import { useCity } from "../lib/CityContext.jsx";
@@ -56,14 +55,13 @@ export default function Events() {
     setCity("");
   }
 
-  let empty = "No upcoming events yet.";
-  if (path) empty = "No events match those filters.";
+  let empty = "No events match those filters.";
   if (city) empty = `No upcoming events in ${city} yet.`;
 
   return (
     <>
       <LoadState load={load} />
-      <Hero events={events} onOpen={open} />
+      <TvWallHero events={events} admin={role === "admin"} onOpen={open} />
       <CategoryStrip selected={category} onSelect={setCategory} />
       <div ref={dock}>
         <SearchSection onSearch={search} onClear={clear}>
@@ -78,19 +76,14 @@ export default function Events() {
             {results.error}
           </p>
         )}
-        {visible?.length === 0 && (
+        {/* With no events at all, the standby TV above already says so. */}
+        {events?.length !== 0 && visible?.length === 0 && (
           <div className="glass mt-6 flex flex-col items-start gap-4 rounded-3xl p-8">
             <p className="text-lg">{empty}</p>
-            {path || city ? (
+            {(path || city) && (
               <button type="button" className="btn btn-acid" onClick={() => dock.current.querySelector("form").reset()}>
                 Clear filters
               </button>
-            ) : (
-              role === "admin" && (
-                <Link to="/admin" state={{ create: true }} className="btn btn-acid">
-                  Create first event
-                </Link>
-              )
             )}
           </div>
         )}

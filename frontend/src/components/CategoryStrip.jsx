@@ -15,14 +15,14 @@ export default function CategoryStrip({ selected, onSelect }) {
   return (
     <section aria-label="Explore by category" className="mx-auto max-w-6xl px-4 pt-10">
       <h2 className="headline text-2xl">Explore by category</h2>
-      <ul className="mt-4 flex gap-3 overflow-x-auto p-1">
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
         {TILES.map(([value, label, Icon]) => (
-          <li key={label} className="shrink-0">
+          <li key={label}>
             <button
               type="button"
               aria-pressed={value === selected}
               onClick={() => onSelect(value)}
-              className="chip h-24 w-28 flex-col justify-center rounded-3xl"
+              className="chip h-24 w-full flex-col justify-center rounded-3xl"
             >
               <Icon aria-hidden="true" className="size-7" />
               {label}

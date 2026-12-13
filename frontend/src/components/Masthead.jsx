@@ -19,7 +19,7 @@ export default function Masthead() {
       </a>
       <nav
         aria-label="Main"
-        className="glass mx-auto flex max-w-6xl flex-wrap items-center gap-1 rounded-3xl bg-night/60 px-3 py-2 sm:gap-2 md:rounded-full"
+        className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 rounded-3xl border border-white/15 bg-night/[0.92] px-3 py-2 backdrop-blur-xl sm:gap-2 md:rounded-full"
       >
         <Link to="/" className="poster mr-2 px-2 text-2xl text-acid" translate="no">
           Admit One
@@ -30,8 +30,8 @@ export default function Masthead() {
           onClick={() => navigate("/", { state: { pickCity: Date.now() } })}
         >
           <MapPin aria-hidden="true" className="size-4 text-acid" />
-          <span className="sr-only">{city ? "City: " : ""}</span>
-          <span>{city || "Choose city"}</span>
+          <span className="sr-only">City: </span>
+          <span>{city || "All cities"}</span>
         </button>
         <NavLink to="/" end className={link}>
           Events

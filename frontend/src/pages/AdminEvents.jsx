@@ -1,6 +1,5 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
 
 import { api } from "../api/client.js";
 import AdminEventRow from "../components/AdminEventRow.jsx";
@@ -11,10 +10,8 @@ import { useLoad } from "../lib/useLoad.js";
 export default function AdminEvents() {
   const load = useLoad("/api/events");
   const { data: events, reload } = load;
-  const location = useLocation();
-  const navigate = useNavigate();
   // null: closed. {}: creating. {event}: editing.
-  const [form, setForm] = useState(location.state?.create ? {} : null);
+  const [form, setForm] = useState(null);
   const [notice, setNotice] = useState({});
   const [busy, setBusy] = useState(false);
 
@@ -46,11 +43,7 @@ export default function AdminEvents() {
     return !failure;
   }
 
-  function close() {
-    setForm(null);
-    // Forget "create" so a refresh does not reopen the modal.
-    if (location.state?.create) navigate(".", { replace: true });
-  }
+  const close = () => setForm(null);
 
   /** The modal shows the failure itself: the page behind it is inert. */
   async function save(body) {
