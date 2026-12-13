@@ -44,3 +44,7 @@ def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
         .order_by(Event.starts_at, Event.id)
     )
     return list(db.scalars(query))
+
+
+def delete(db: Session, event: Event) -> None:
+    db.delete(event)

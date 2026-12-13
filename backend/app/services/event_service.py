@@ -58,3 +58,8 @@ def update(db: Session, event_id: int, data: EventUpdate) -> Event:
     _commit(db)
     db.refresh(event)
     return event
+
+
+def delete(db: Session, event_id: int) -> None:
+    event_repository.delete(db, _get(db, event_id))
+    db.commit()
