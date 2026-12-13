@@ -103,7 +103,7 @@ incubyte proj/
 | Table | Columns | Constraints |
 |---|---|---|
 | `users` | id, name, email (stored lowercased), password_hash, role (`user`/`admin`), created_at | email unique |
-| `events` | id, code, name, venue, category, starts_at (timestamptz), price (Numeric 10,2), seats_available, created_at | code unique, `CHECK seats_available >= 0`, `CHECK price >= 0` |
+| `events` | id, code, name, venue, category, starts_at (timestamptz), price (Numeric 10,2), seats_available, city, artist_name, artist_bio (all three optional), created_at | code unique, `CHECK seats_available >= 0`, `CHECK price >= 0` |
 | `bookings` | id, user_id → users, event_id → events (**ON DELETE RESTRICT**), tickets, total_price (Numeric 10,2), status, booked_at, cancelled_at | `CHECK tickets >= 1` |
 
 ### Key design decisions
@@ -114,7 +114,7 @@ incubyte proj/
 - **Strict validation:** `StrictInt` with `ge=1` for `tickets` and `seats` rejects `"2"`, `2.5`, `0`, `-1` and `true` before any DB work, so seats can't change.
 - **Event schemas:** `starts_at` must include a timezone (naive values are rejected) and is stored in UTC. The update schema uses `extra="forbid"`, so sending `seats_available` gives 422. Editing an event that has already started gives 400. Creating or moving an event into the past gives 400.
 - **Delete:** rejected with 409 if the event has **any** booking, confirmed or cancelled. The foreign key is `RESTRICT` as a backstop, so the database never answers with a 500 or silently cascades.
-- **Search:** blank strings become `None`; name and venue match partially, ignoring case; category matches exactly; prices are inclusive; `date_from` means `>= start of that day (UTC)`; `date_to` means `< start of the next day (UTC)`; filters combine with AND. Route order puts `/events/search` before any `/events/{id}`.
+- **Search:** blank strings are ignored; name, venue and city match partially, ignoring case; category matches exactly; prices are inclusive; `date_from` means `>= start of that day (UTC)`; `date_to` means `< start of the next day (UTC)`; filters combine with AND. Route order puts `/events/search` before any `/events/{id}`.
 - **Auth:** emails are `.strip().lower()`'d on register and login. Passwords must be 8 to 72 **bytes**, checked in the schema (422). `current_user` decodes with `algorithms=["HS256"]`, loads the user by `sub` from the DB and uses the **DB role**, so a deleted user or a demoted admin loses access immediately. `JWT_SECRET` must be at least 32 bytes. The register schema has no role field, and an extra `role` is ignored.
 - **Price snapshot:** `total_price` is computed and stored when the booking is made.
 - **Responses:** Decimal values are serialized as strings (the Pydantic v2 default); tests assert strings, and the UI formats them with `toFixed(2)`.
