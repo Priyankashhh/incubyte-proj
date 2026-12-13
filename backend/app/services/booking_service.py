@@ -1,9 +1,14 @@
+from decimal import Decimal
+
 from sqlalchemy.orm import Session
 
-from app.errors import NotEnoughSeats
+from app.errors import NotEnoughSeats, TotalTooLarge
 from app.models import Booking
 from app.repositories import booking_repository
 from app.services import event_service
+
+# The largest amount Numeric(10, 2) can hold.
+MAX_TOTAL = Decimal("99999999.99")
 
 
 def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
@@ -11,8 +16,10 @@ def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
     event_service.require_not_started(event)
     if tickets > event.seats_available:
         raise NotEnoughSeats
-    event.seats_available -= tickets
     total_price = event.price * tickets
+    if total_price > MAX_TOTAL:
+        raise TotalTooLarge
+    event.seats_available -= tickets
     booking = Booking(user_id=user_id, event=event, tickets=tickets, total_price=total_price)
     booking_repository.add(db, booking)
     db.flush()

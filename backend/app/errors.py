@@ -58,6 +58,10 @@ class NotEnoughSeats(DomainError):
     detail = "Not enough seats available"
 
 
+class TotalTooLarge(DomainError):
+    detail = "Booking total is too large"
+
+
 class TooManySeats(DomainError):
     detail = "Too many seats for one event"
 
