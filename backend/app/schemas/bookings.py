@@ -3,9 +3,11 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas.events import PositiveCount
+
 
 class BookRequest(BaseModel):
-    tickets: int
+    tickets: PositiveCount
 
 
 class BookedEvent(BaseModel):

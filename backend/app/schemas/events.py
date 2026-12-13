@@ -39,6 +39,8 @@ Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
 SeatCount = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]
 ShortText = text_of(100)
 Bio = text_of(2000)
+# For amounts to add or book: a whole number of at least one.
+PositiveCount = Annotated[int, Field(strict=True, ge=1, le=1_000_000)]
 
 
 class EventCreate(BaseModel):
@@ -71,7 +73,7 @@ class EventUpdate(BaseModel):
 
 
 class AddSeatsRequest(BaseModel):
-    seats: Annotated[int, Field(strict=True, ge=1, le=1_000_000)]
+    seats: PositiveCount
 
 
 class EventSearch(BaseModel):
