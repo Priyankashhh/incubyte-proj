@@ -37,3 +37,10 @@ def test_an_admin_creates_an_event(client, admin, extras):
         **body,
         "price": "499.00",
     }
+
+
+@pytest.mark.parametrize("role, status", [(None, 401), ("user", 403)], ids=["anonymous", "user"])
+def test_only_an_admin_can_create_events(client, role, status):
+    headers = auth_headers(client, role) if role else {}
+
+    assert create(client, headers).status_code == status
