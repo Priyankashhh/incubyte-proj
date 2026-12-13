@@ -53,6 +53,10 @@ class EventCreate(BaseModel):
     artist_bio: Bio | None = None
 
 
+class EventSearch(BaseModel):
+    name: str | None = None
+
+
 class EventResponse(BaseModel):
     # Plain types: stored rows are returned as they are, not re-validated.
     model_config = ConfigDict(from_attributes=True)

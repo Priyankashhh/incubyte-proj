@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.errors import DuplicateEventCode, EventInPast
 from app.models import Event
 from app.repositories import event_repository
-from app.schemas.events import EventCreate
+from app.schemas.events import EventCreate, EventSearch
 
 
 def _commit(db: Session) -> None:
@@ -22,8 +22,8 @@ def _require_future(starts_at: datetime) -> None:
         raise EventInPast
 
 
-def list_upcoming(db: Session) -> list[Event]:
-    return event_repository.upcoming(db)
+def list_upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
+    return event_repository.upcoming(db, search)
 
 
 def create(db: Session, data: EventCreate) -> Event:

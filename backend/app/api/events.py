@@ -1,12 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, require_admin
 from app.database import get_db
 from app.models import Event
-from app.schemas.events import EventCreate, EventResponse
+from app.schemas.events import EventCreate, EventResponse, EventSearch
 from app.services import event_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -19,6 +19,13 @@ admin_only = [Depends(require_admin)]
 @router.get("", response_model=list[EventResponse], dependencies=logged_in)
 def list_events(db: Annotated[Session, Depends(get_db)]) -> list[Event]:
     return event_service.list_upcoming(db)
+
+
+@router.get("/search", response_model=list[EventResponse])
+def search_events(
+    search: Annotated[EventSearch, Query()], db: Annotated[Session, Depends(get_db)]
+) -> list[Event]:
+    return event_service.list_upcoming(db, search)
 
 
 @router.post(
