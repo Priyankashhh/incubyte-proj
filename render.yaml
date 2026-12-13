@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: incubyte-ticketing-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.14
+      - key: UV_VERSION
+        value: 0.11.21
+      # sync: false means Render asks for the value; it is never stored in git.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TOKEN_MINUTES
+        value: "60"
+      - key: CORS_ORIGINS
+        sync: false
