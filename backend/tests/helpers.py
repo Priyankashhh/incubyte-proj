@@ -2,7 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import text
 
-from app.database import engine
+from app.database import SessionLocal, engine
+from app.models import Event
 from tests.test_auth import login, register
 
 
@@ -21,6 +22,17 @@ def auth_headers(client, role="user"):
 
 def days_from_now(days):
     return (datetime.now(UTC) + timedelta(days=days)).isoformat()
+
+
+def insert_event(**overrides):
+    """Writes straight to the table, for states the API refuses, such as a past event."""
+    fields = event_body(**overrides)
+    fields["starts_at"] = datetime.fromisoformat(fields["starts_at"])
+    with SessionLocal() as session:
+        event = Event(**fields)
+        session.add(event)
+        session.commit()
+        return event.id
 
 
 def event_body(**overrides):

@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from tests.helpers import auth_headers, days_from_now, event_body
+from tests.helpers import auth_headers, days_from_now, event_body, insert_event
 
 
 @pytest.fixture
@@ -92,3 +92,15 @@ def test_an_event_cannot_be_created_in_the_past(client, admin):
 
     assert response.status_code == 400
     assert response.json() == {"detail": "Event start time must be in the future"}
+
+
+def test_the_list_shows_upcoming_events_soonest_first(client):
+    insert_event(code="LATER", starts_at=days_from_now(30))
+    insert_event(code="PAST", starts_at=days_from_now(-1))
+    insert_event(code="SOON", starts_at=days_from_now(1), city="Pune")
+
+    response = client.get("/api/events", headers=auth_headers(client))
+
+    assert response.status_code == 200
+    assert [event["code"] for event in response.json()] == ["SOON", "LATER"]
+    assert response.json()[0]["city"] == "Pune"
