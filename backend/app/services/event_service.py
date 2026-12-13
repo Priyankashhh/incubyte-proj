@@ -9,6 +9,7 @@ from app.errors import (
     EventHasBookings,
     EventInPast,
     EventNotFound,
+    TooManySeats,
 )
 from app.models import Event
 from app.repositories import event_repository
@@ -80,6 +81,9 @@ def delete(db: Session, event_id: int) -> None:
 def add_seats(db: Session, event_id: int, seats: int) -> Event:
     event = _get(db, event_id, lock=True)
     _require_not_started(event)
+    # The column is a 32-bit integer; the row lock keeps this check true until commit.
+    if event.seats_available + seats > 2**31 - 1:
+        raise TooManySeats
     # Added inside the database, so two simultaneous requests cannot overwrite each other.
     event.seats_available = Event.seats_available + seats
     _save(db, event)

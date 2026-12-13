@@ -54,6 +54,10 @@ class EventHasBookings(DomainError):
     detail = "Event has bookings and cannot be deleted"
 
 
+class TooManySeats(DomainError):
+    detail = "Too many seats for one event"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:
