@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import { bookingRef, totalFor } from "../lib/format.js";
 
-export default function BookingForm({ event, autoFocus, onChanged }) {
+export default function BookingForm({ event, onChanged }) {
   const [value, setValue] = useState("1");
   const [error, setError] = useState("");
   const [ref, setRef] = useState("");
@@ -40,7 +40,6 @@ export default function BookingForm({ event, autoFocus, onChanged }) {
           autoComplete="off"
           min="1"
           max={event.seats_available}
-          autoFocus={autoFocus}
           value={value}
           onChange={(change) => setValue(change.target.value)}
         />

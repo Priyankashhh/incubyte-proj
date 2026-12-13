@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { hasStarted, money, when } from "../lib/format.js";
 import BookingForm from "./BookingForm.jsx";
@@ -7,7 +7,13 @@ import Stamp from "./Stamp.jsx";
 /** A native modal dialog: focus trap and Escape come with it. */
 export default function EventDetails({ event, book, onChanged, onClose }) {
   const dialog = useRef(null);
-  useEffect(() => dialog.current.showModal(), []);
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => {
+    dialog.current.showModal();
+    // Not autoFocus: that runs before the dialog is open, where a browser ignores it.
+    if (book) dialog.current.querySelector("input")?.focus();
+    return () => opener?.focus();
+  }, []);
 
   const facts = [
     ["Date", when(event.starts_at)],
@@ -46,7 +52,7 @@ export default function EventDetails({ event, book, onChanged, onClose }) {
           <Stamp>{event.seats_available === 0 ? "Sold out" : "Started"}</Stamp>
         </p>
       ) : (
-        <BookingForm event={event} autoFocus={book} onChanged={onChanged} />
+        <BookingForm event={event} onChanged={onChanged} />
       )}
     </dialog>
   );
