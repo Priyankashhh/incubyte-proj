@@ -44,3 +44,35 @@ def test_only_an_admin_can_create_events(client, role, status):
     headers = auth_headers(client, role) if role else {}
 
     assert create(client, headers).status_code == status
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"code": "  "},
+        {"code": "x" * 51},
+        {"name": ""},
+        {"venue": "Ha\x00ll"},
+        {"category": "party"},
+        {"starts_at": "2099-01-01T10:00:00"},
+        {"starts_at": "9999-12-31T23:00:00-05:00"},
+        {"price": "-1"},
+        {"price": "1.999"},
+        {"price": "100000000.00"},
+        {"price": "NaN"},
+        {"seats_available": -1},
+        {"seats_available": 2.5},
+        {"seats_available": "2"},
+        {"seats_available": True},
+        {"seats_available": 3_000_000_000},
+        {"city": " "},
+        {"artist_name": "x" * 101},
+        {"artist_bio": "x" * 2001},
+    ],
+    ids=lambda bad: "-".join(f"{k}={v!r}"[:30] for k, v in bad.items()),
+)
+def test_invalid_event_data_is_a_422(client, admin, bad):
+    response = create(client, admin, **bad)
+
+    assert response.status_code == 422
+    assert response.json()["detail"].startswith(next(iter(bad)))
