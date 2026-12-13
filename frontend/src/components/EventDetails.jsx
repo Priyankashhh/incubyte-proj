@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 
-import { money, when } from "../lib/format.js";
+import { hasStarted, money, when } from "../lib/format.js";
+import BookingForm from "./BookingForm.jsx";
+import Stamp from "./Stamp.jsx";
 
 /** A native modal dialog: focus trap and Escape come with it. */
-export default function EventDetails({ event, onClose }) {
+export default function EventDetails({ event, book, onChanged, onClose }) {
   const dialog = useRef(null);
   useEffect(() => dialog.current.showModal(), []);
 
@@ -39,6 +41,13 @@ export default function EventDetails({ event, onClose }) {
           </div>
         ))}
       </dl>
+      {hasStarted(event.starts_at) || event.seats_available === 0 ? (
+        <p className="mt-6 text-center">
+          <Stamp>{event.seats_available === 0 ? "Sold out" : "Started"}</Stamp>
+        </p>
+      ) : (
+        <BookingForm event={event} autoFocus={book} onChanged={onChanged} />
+      )}
     </dialog>
   );
 }

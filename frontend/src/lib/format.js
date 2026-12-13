@@ -15,3 +15,8 @@ export const when = (iso) => dateTime.format(new Date(iso));
 export const hasStarted = (iso) => new Date(iso) <= new Date();
 
 export const place = (event) => [event.venue, event.city].filter(Boolean).join(", ");
+
+export const bookingRef = (booking, code) => `TKT-${code}-${String(booking.id).padStart(6, "0")}`;
+
+/** Worked out in cents so the preview has no float drift; the server computes the real total. */
+export const totalFor = (price, tickets) => money((Math.round(price * 100) * tickets) / 100);
