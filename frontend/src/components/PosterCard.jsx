@@ -14,7 +14,7 @@ export default function PosterCard({ event, tilt, onOpen }) {
       whileHover={{ scale: 1.03, rotate: 0 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
       onClick={(click) => !click.target.closest("button") && onOpen(event)}
-      className="lift h-full cursor-pointer"
+      className="h-full cursor-pointer rounded-3xl shadow-2xl shadow-black/50"
     >
       <div className="paper flex h-full flex-col overflow-hidden rounded-3xl">
         <Artwork event={event} className="aspect-[4/3]">

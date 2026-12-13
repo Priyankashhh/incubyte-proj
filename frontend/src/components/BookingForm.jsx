@@ -85,7 +85,11 @@ export default function BookingForm({ event, onChanged }) {
         </p>
       )}
       {ref && (
-        <div role="status" className="mt-3 rounded-2xl border border-acid bg-acid/10 p-4">
+        <div
+          role="status"
+          // The dialog scrolls, so bring the ticket link into view.
+          ref={(node) => node?.scrollIntoView?.({ block: "nearest" })}
+          className="mt-3 rounded-2xl border border-acid bg-acid/10 p-4">
           <p>
             Booked. Your reference is <strong className="font-mono">{ref}</strong>.
           </p>

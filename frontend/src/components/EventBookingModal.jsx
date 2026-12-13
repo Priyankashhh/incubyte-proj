@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { titled } from "../lib/categories.js";
 import { money, when } from "../lib/format.js";
 import Artwork from "./Artwork.jsx";
-import Availability from "./Availability.jsx";
+import Availability, { isClosed } from "./Availability.jsx";
 import BookingForm from "./BookingForm.jsx";
 import Modal from "./Modal.jsx";
 
@@ -44,9 +44,11 @@ export default function EventBookingModal({ event, book, onChanged, onClose }) {
             {event.artist_bio && <p className="mt-1 text-sm break-words text-cream">{event.artist_bio}</p>}
           </div>
         )}
-        <p className="mt-5">
-          <Availability event={event} />
-        </p>
+        {isClosed(event) && (
+          <p className="mt-5">
+            <Availability event={event} />
+          </p>
+        )}
         <BookingForm event={event} onChanged={onChanged} />
       </div>
     </Modal>

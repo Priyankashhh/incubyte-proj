@@ -3,9 +3,9 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { photo } from "../lib/artwork.js";
 
 const POSTERS = [
-  { id: "1470229722913-7c0e2dbbafd3", flyer: "Late night jam", at: "left-0 top-6 w-[52%] -rotate-6", depth: 18 },
-  { id: "1493225457124-a3eb161ffa5f", flyer: "Live in town", at: "right-0 top-0 w-[46%] rotate-3", depth: -14 },
-  { id: "1501386761578-eac5c94b800a", flyer: "Desi bass", at: "left-[18%] bottom-0 w-[58%] rotate-2", depth: 26 },
+  { id: "1470229722913-7c0e2dbbafd3", flyer: "Late night jam", at: "left-[5%] top-10 w-[49%] -rotate-6", depth: 18 },
+  { id: "1493225457124-a3eb161ffa5f", flyer: "Live in town", at: "right-[5%] top-5 w-[42%] rotate-3", depth: -14 },
+  { id: "1501386761578-eac5c94b800a", flyer: "Desi bass", at: "left-[18%] bottom-6 w-[55%] rotate-2", depth: 26 },
 ];
 
 /** A poster layer that floats on its own and leans away from the mouse. */
@@ -52,7 +52,7 @@ export default function CollageCanvas() {
       ))}
 
       {/* Torn ticket stub. */}
-      <Layer depth={-30} delay={1.5} className="bottom-6 right-2 w-40 rotate-12" {...layer}>
+      <Layer depth={-30} delay={1.5} className="bottom-10 right-[6%] w-32 rotate-12 sm:w-40" {...layer}>
         <svg viewBox="0 0 160 76" className="lift w-full">
           <path
             fill="#f4efe6"
