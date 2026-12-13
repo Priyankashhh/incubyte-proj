@@ -40,6 +40,7 @@ export default function CollageCanvas() {
       onPointerMove={lean}
       className="relative mx-auto h-72 w-full max-w-xl overflow-hidden sm:h-96 lg:h-[36rem]"
     >
+      <div className="torn-paper absolute inset-0" />
       {POSTERS.map((poster, index) => (
         <Layer key={poster.id} depth={poster.depth} delay={index} className={poster.at} {...layer}>
           <figure className="relative overflow-hidden rounded-3xl border border-white/15 bg-glow shadow-2xl">

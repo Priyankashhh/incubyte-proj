@@ -20,14 +20,8 @@
     color-scheme: dark;
     scroll-padding-top: 6rem; /* the floating nav must not cover a focused control */
   }
-  /* The canvas is on <html> and fixed, so no page can show a gap below its content. */
   html {
-    background-color: var(--color-night);
-    background-image:
-      radial-gradient(70rem 40rem at 85% -5%, rgb(122 18 43 / 0.75), transparent 60%),
-      radial-gradient(60rem 45rem at -10% 55%, rgb(92 14 34 / 0.85), transparent 65%),
-      linear-gradient(180deg, var(--color-wine), var(--color-night));
-    background-attachment: fixed;
+    background-color: #1b0409;
   }
   body {
     @apply min-h-screen font-sans text-white antialiased;
@@ -181,5 +175,31 @@
   .static-noise {
     background-color: #2a2628;
     background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.45'/></svg>");
+  }
+}
+
+@layer components {
+  /* Maroon velvet: a lit fold down the middle, a warm vignette below, grain on top. */
+  .velvet {
+    background:
+      radial-gradient(90rem 34rem at 50% 108%, rgb(180 83 9 / 0.3), transparent 60%),
+      radial-gradient(70rem 40rem at 82% -5%, rgb(122 18 43 / 0.55), transparent 60%),
+      linear-gradient(105deg, transparent 20%, rgb(0 0 0 / 0.25) 34%, transparent 48%, rgb(255 255 255 / 0.03) 62%, transparent 76%),
+      linear-gradient(180deg, #1b0409, #4a0b18 52%, #24050b);
+  }
+  .velvet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  /* Torn red paper the collage is pasted on. */
+  .torn-paper {
+    background: linear-gradient(140deg, #b3243f, #7f1029 60%, #a41f39);
+    clip-path: polygon(1% 3%, 12% 1%, 23% 3%, 37% 0, 52% 2%, 68% 0, 81% 3%, 93% 1%, 99% 4%, 97% 17%, 100% 31%, 98% 48%,
+      100% 63%, 97% 79%, 99% 96%, 87% 99%, 73% 97%, 58% 100%, 44% 97%, 29% 100%, 15% 97%, 2% 99%, 3% 83%, 0 67%,
+      2% 50%, 0 34%, 3% 18%);
   }
 }
