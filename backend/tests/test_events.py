@@ -216,3 +216,18 @@ def test_an_event_with_bookings_cannot_be_deleted(client, admin, booking_status)
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Event has bookings and cannot be deleted"}
+
+
+def add_seats(client, headers, event_id, seats):
+    url = f"/api/events/{event_id}/add-seats"
+    return client.post(url, json={"seats": seats}, headers=headers)
+
+
+def test_an_admin_adds_seats(client, admin):
+    event = create(client, admin, seats_available=10).json()
+
+    response = add_seats(client, admin, event["id"], 5)
+
+    assert response.status_code == 200
+    assert response.json() == {**event, "seats_available": 15}
+    assert add_seats(client, admin, 999999, 5).status_code == 404
