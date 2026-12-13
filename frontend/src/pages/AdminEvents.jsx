@@ -2,11 +2,13 @@ import { useState } from "react";
 
 import { api } from "../api/client.js";
 import EventForm from "../components/EventForm.jsx";
+import LoadState from "../components/LoadState.jsx";
 import { money, place, when } from "../lib/format.js";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function AdminEvents() {
-  const { data: events, error: loadError, reload } = useLoad("/api/events");
+  const load = useLoad("/api/events");
+  const { data: events, reload } = load;
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState({});
   const [busy, setBusy] = useState(false);
@@ -55,16 +57,15 @@ export default function AdminEvents() {
     window.scrollTo?.({ top: 0 });
   }
 
-  const error = notice.error ?? loadError;
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="display text-6xl">Manage events</h1>
+      <LoadState load={load} />
       {/* Sticky, so the result of a row action is visible without scrolling back up. */}
       <div className="sticky top-0 z-10 bg-paper py-2">
-        {error && (
+        {notice.error && (
           <p role="alert" className="error">
-            {error}
+            {notice.error}
           </p>
         )}
         {notice.done && (

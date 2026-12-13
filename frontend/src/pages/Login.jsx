@@ -4,6 +4,8 @@ import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../api/client.js";
 import AuthSlip from "../components/AuthSlip.jsx";
+import Waking from "../components/Waking.jsx";
+import { useSlow } from "../lib/useSlow.js";
 
 /** One slip for both forms; `register` adds the name field and creates the account first. */
 export default function Login({ register = false }) {
@@ -11,6 +13,7 @@ export default function Login({ register = false }) {
   const { session, login } = useAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const slow = useSlow(busy);
 
   if (session) return <Navigate to="/" replace />;
 
@@ -54,6 +57,7 @@ export default function Login({ register = false }) {
             required
           />
         </label>
+        {slow && <Waking />}
         {error && (
           <p role="alert" className="error">
             {error}

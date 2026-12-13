@@ -1,5 +1,6 @@
 import { CATEGORIES } from "../lib/categories.js";
 import EventGrid from "./EventGrid.jsx";
+import Waking from "./Waking.jsx";
 
 const inputs = [
   { name: "name", label: "Event name", type: "search" },
@@ -10,7 +11,7 @@ const inputs = [
   { name: "max_price", label: "Max price", type: "number", min: 0, step: "0.01", inputMode: "decimal" },
 ];
 
-export default function SearchSection({ cities, events, error, filtered, onSearch, onOpen }) {
+export default function SearchSection({ cities, events, error, waking, filtered, onSearch, onOpen }) {
   function submit(submitted) {
     submitted.preventDefault();
     const filled = [...new FormData(submitted.target)].filter(([, value]) => value.trim());
@@ -61,6 +62,7 @@ export default function SearchSection({ cities, events, error, filtered, onSearc
           </button>
         </div>
       </form>
+      {waking && <Waking />}
       {error && (
         <p role="alert" className="error mt-6">
           {error}

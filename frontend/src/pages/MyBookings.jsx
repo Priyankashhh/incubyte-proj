@@ -2,10 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import BookingStub from "../components/BookingStub.jsx";
+import LoadState from "../components/LoadState.jsx";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function MyBookings() {
-  const { data, error, reload } = useLoad("/api/bookings/me");
+  const load = useLoad("/api/bookings/me");
+  const { data, reload } = load;
   const [actionError, setActionError] = useState("");
   const confirmed = data?.filter((booking) => booking.status === "confirmed") ?? [];
   const cancelled = data?.filter((booking) => booking.status === "cancelled") ?? [];
@@ -23,9 +25,10 @@ export default function MyBookings() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="display text-6xl">My bookings</h1>
-      {(actionError || error) && (
+      <LoadState load={load} />
+      {actionError && (
         <p role="alert" className="error mt-6">
-          {actionError || error}
+          {actionError}
         </p>
       )}
       {data?.length === 0 && (

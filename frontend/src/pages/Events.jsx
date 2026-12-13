@@ -2,13 +2,15 @@ import { useState } from "react";
 
 import EventDetails from "../components/EventDetails.jsx";
 import Hero from "../components/Hero.jsx";
+import LoadState from "../components/LoadState.jsx";
 import NearYou from "../components/NearYou.jsx";
 import SearchSection from "../components/SearchSection.jsx";
 import Spotlight from "../components/Spotlight.jsx";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function Events() {
-  const { data: events, reload } = useLoad("/api/events");
+  const load = useLoad("/api/events");
+  const { data: events, reload } = load;
   const [query, setQuery] = useState("");
   const results = useLoad(query ? `/api/events/search?${query}` : null);
   const [selected, setSelected] = useState(null);
@@ -28,12 +30,14 @@ export default function Events() {
 
   return (
     <>
+      <LoadState load={load} />
       <Hero events={events} onOpen={open} />
       <NearYou events={events ?? []} onOpen={open} />
       <SearchSection
         cities={cities}
         events={query ? results.data : events}
         error={query ? results.error : undefined}
+        waking={query ? results.slow : false}
         filtered={Boolean(query)}
         onSearch={search}
         onOpen={open}
