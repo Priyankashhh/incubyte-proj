@@ -7,8 +7,10 @@ from app.repositories import user_repository
 from app.security import create_token, hash_password, user_id_from_token, verify_password
 
 
-def register(db: Session, name: str, email: str, password: str) -> User:
-    user = User(name=name, email=email, password_hash=hash_password(password))
+def register(db: Session, name: str, email: str, password: str, role: str = "user") -> User:
+    # The API never passes a role; only the create_admin script does.
+    password_hash = hash_password(password)
+    user = User(name=name, email=email, password_hash=password_hash, role=role)
     user_repository.add(db, user)
     try:
         db.commit()
