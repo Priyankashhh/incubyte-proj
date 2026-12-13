@@ -1,3 +1,9 @@
+/** An ISO time as the local "YYYY-MM-DDTHH:mm" a datetime-local input expects. */
+export function toLocalInput(iso) {
+  const date = new Date(iso);
+  return new Date(date - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 export const money = (amount) => Number(amount).toFixed(2);
 
 const dateTime = new Intl.DateTimeFormat(undefined, {
