@@ -43,6 +43,7 @@ Users book tickets, see their bookings and cancel them. Seats are never oversold
 | Simultaneous double cancel | one 200, one 400, seats returned once |
 | Cancel after the event started | 400 |
 | Returning seats would pass 2^31-1 | 400, booking stays confirmed |
+| 100 requests at once | all served; reads close their session so no request holds a connection while queued |
 
 ## 6. Acceptance Criteria & Verification Checklist
 | ID | Requirement | Automated Test (exact name) | Manual Verification Step | Checked by Hand |
@@ -61,3 +62,4 @@ Users book tickets, see their bookings and cancel them. Seats are never oversold
 | S4-12 | No double or late cancel | `tests/test_cancel.py::test_a_booking_cannot_be_cancelled_twice`<br>`tests/test_cancel.py::test_a_booking_cannot_be_cancelled_once_the_event_has_started` | Cancel the same booking twice: 400 | [ ] |
 | S4-13 | Concurrent double cancel refunds once | `tests/test_concurrency.py::test_a_booking_cancelled_by_many_requests_is_refunded_once`<br>`tests/test_concurrency.py::test_cancelling_locks_the_event_before_the_booking` | Rely on the test | [ ] |
 | S4-14 | Returning seats cannot overflow the column | `tests/test_cancel.py::test_returning_seats_cannot_overflow_the_column` | Rely on the test | [ ] |
+| S4-15 | A burst of 100 requests does not exhaust the connection pool | `tests/test_concurrency.py::test_a_burst_of_requests_is_served_without_running_out_of_connections` | Rely on the test | [ ] |

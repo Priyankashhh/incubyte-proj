@@ -1,6 +1,6 @@
 # Master Verification Checklist
 
-**Progress:** 77 requirements. Automated tests passing: 48. Waiting for a test (TBD): 14. Manual only: 15. Checked by hand: 0/77.
+**Progress:** 78 requirements. Automated tests passing: 49. Waiting for a test (TBD): 14. Manual only: 15. Checked by hand: 0/78.
 
 Only the project owner ticks the manual boxes, here and in the stage spec. Update this file when a stage completes.
 
@@ -56,6 +56,7 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 4 | S4-12 | No double or late cancel | Passing (2 named) | [ ] |
 | 4 | S4-13 | Concurrent double cancel refunds once | Passing (2 named) | [ ] |
 | 4 | S4-14 | Returning seats cannot overflow the column | Passing (1 named) | [ ] |
+| 4 | S4-15 | A burst of 100 requests does not exhaust the connection pool | Passing (1 named) | [ ] |
 | 5 | S5-01 | Register and login in the ticket theme | TBD (Stage 5) | [ ] |
 | 5 | S5-02 | Auth wall and 401 redirect | TBD (Stage 5) | [ ] |
 | 5 | S5-03 | Hero with 3 to 4 ticket cards, Book and See More | TBD (Stage 5) | [ ] |
