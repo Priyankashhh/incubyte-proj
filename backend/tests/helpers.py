@@ -7,9 +7,9 @@ from app.models import Booking, Event, User
 from tests.test_auth import login, register
 
 
-def auth_headers(client, role="user"):
+def auth_headers(client, role="user", email=None):
     """Registers an account, gives it the role and returns its Authorization header."""
-    email = f"{role}@example.com"
+    email = email or f"{role}@example.com"
     register(client, email=email)
     with engine.begin() as connection:
         connection.execute(

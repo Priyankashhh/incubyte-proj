@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Path
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,9 @@ from app.database import get_db
 from app.errors import NotAdmin
 from app.models import User
 from app.services import auth_service
+
+# Database ids are 32-bit integers; anything larger would crash the query.
+RowId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 # auto_error=False so a missing token gets the same 401 as a bad one.
 bearer = HTTPBearer(auto_error=False)

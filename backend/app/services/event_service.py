@@ -34,7 +34,9 @@ def _require_future(starts_at: datetime) -> None:
 
 
 def list_upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
-    return event_repository.upcoming(db, search)
+    events = event_repository.upcoming(db, search)
+    db.close()  # returns the connection to the pool
+    return events
 
 
 def create(db: Session, data: EventCreate) -> Event:
@@ -45,22 +47,22 @@ def create(db: Session, data: EventCreate) -> Event:
     return event
 
 
-def _get(db: Session, event_id: int, *, lock: bool = False) -> Event:
+def get_event(db: Session, event_id: int, *, lock: bool = False) -> Event:
     event = event_repository.get_by_id(db, event_id, lock=lock)
     if event is None:
         raise EventNotFound
     return event
 
 
-def _require_not_started(event: Event) -> None:
+def require_not_started(event: Event) -> None:
     if event.starts_at <= datetime.now(UTC):
         raise EventAlreadyStarted
 
 
 def update(db: Session, event_id: int, data: EventUpdate) -> Event:
     # Locked so a simultaneous delete cannot remove the row halfway through.
-    event = _get(db, event_id, lock=True)
-    _require_not_started(event)
+    event = get_event(db, event_id, lock=True)
+    require_not_started(event)
     if data.starts_at:
         _require_future(data.starts_at)
     for field, value in data.model_dump(exclude_unset=True).items():
@@ -70,7 +72,7 @@ def update(db: Session, event_id: int, data: EventUpdate) -> Event:
 
 
 def delete(db: Session, event_id: int) -> None:
-    event_repository.delete(db, _get(db, event_id))
+    event_repository.delete(db, get_event(db, event_id))
     try:
         db.commit()
     except IntegrityError:
@@ -78,13 +80,18 @@ def delete(db: Session, event_id: int) -> None:
         raise EventHasBookings from None
 
 
-def add_seats(db: Session, event_id: int, seats: int) -> Event:
-    event = _get(db, event_id, lock=True)
-    _require_not_started(event)
+def give_seats(event: Event, seats: int) -> None:
+    """Adds seats to an event whose row the caller has locked."""
     # The column is a 32-bit integer; the row lock keeps this check true until commit.
     if event.seats_available + seats > 2**31 - 1:
         raise TooManySeats
     # Added inside the database, so two simultaneous requests cannot overwrite each other.
     event.seats_available = Event.seats_available + seats
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    event = get_event(db, event_id, lock=True)
+    require_not_started(event)
+    give_seats(event, seats)
     _save(db, event)
     return event
