@@ -1,9 +1,9 @@
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 from app.database import SessionLocal, engine
-from app.models import Event
+from app.models import Booking, Event, User
 from tests.test_auth import login, register
 
 
@@ -33,6 +33,15 @@ def insert_event(**overrides):
         session.add(event)
         session.commit()
         return event.id
+
+
+def insert_booking(event_id, **overrides):
+    """A booking of the first user, written straight to the table."""
+    with SessionLocal() as session:
+        user_id = session.scalar(select(User.id).limit(1))
+        fields = {"tickets": 1, "total_price": "499.00", **overrides}
+        session.add(Booking(user_id=user_id, event_id=event_id, **fields))
+        session.commit()
 
 
 def event_body(**overrides):

@@ -2,7 +2,13 @@ from datetime import datetime
 
 import pytest
 
-from tests.helpers import auth_headers, days_from_now, event_body, insert_event
+from tests.helpers import (
+    auth_headers,
+    days_from_now,
+    event_body,
+    insert_booking,
+    insert_event,
+)
 
 
 @pytest.fixture
@@ -199,3 +205,14 @@ def test_only_an_admin_can_delete_events(client, role, status):
     headers = auth_headers(client, role) if role else {}
 
     assert delete(client, headers, event_id).status_code == status
+
+
+@pytest.mark.parametrize("booking_status", ["confirmed", "cancelled"])
+def test_an_event_with_bookings_cannot_be_deleted(client, admin, booking_status):
+    event_id = insert_event()
+    insert_booking(event_id, status=booking_status)
+
+    response = delete(client, admin, event_id)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event has bookings and cannot be deleted"}
