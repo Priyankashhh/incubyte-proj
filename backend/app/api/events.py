@@ -43,6 +43,6 @@ def update_event(
     return event_service.update(db, event_id, body)
 
 
-@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=admin_only)
 def delete_event(event_id: EventId, db: Annotated[Session, Depends(get_db)]) -> None:
     event_service.delete(db, event_id)
