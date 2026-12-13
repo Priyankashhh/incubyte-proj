@@ -1,0 +1,41 @@
+import pytest
+
+from tests.helpers import auth_headers, insert_event
+
+
+@pytest.fixture
+def user(client):
+    return auth_headers(client)
+
+
+def book(client, headers, event_id, tickets=1):
+    url = f"/api/events/{event_id}/book"
+    return client.post(url, json={"tickets": tickets}, headers=headers).json()
+
+
+def cancel(client, headers, booking_id):
+    return client.post(f"/api/bookings/{booking_id}/cancel", headers=headers)
+
+
+def seats_of(client, headers):
+    return client.get("/api/events", headers=headers).json()[0]["seats_available"]
+
+
+def test_cancelling_returns_the_seats(client, user):
+    event_id = insert_event(seats_available=10)
+    booking = book(client, user, event_id, 3)
+
+    response = cancel(client, user, booking["id"])
+
+    assert response.status_code == 200
+    cancelled = response.json()
+    assert cancelled.pop("cancelled_at")
+    assert cancelled == {**{k: v for k, v in booking.items() if k != "cancelled_at"},
+                         "status": "cancelled"}
+    assert seats_of(client, user) == 10
+
+
+def test_cancelling_needs_a_login(client, user):
+    booking = book(client, user, insert_event())
+
+    assert cancel(client, {}, booking["id"]).status_code == 401
