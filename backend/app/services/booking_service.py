@@ -1,9 +1,10 @@
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
 from app.errors import NotEnoughSeats, TotalTooLarge
-from app.models import Booking
+from app.models import Booking, Event
 from app.repositories import booking_repository
 from app.services import event_service
 
@@ -31,3 +32,14 @@ def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
 
 def list_for(db: Session, user_id: int) -> list[Booking]:
     return booking_repository.for_user(db, user_id)
+
+
+def cancel(db: Session, user_id: int, booking_id: int) -> Booking:
+    booking = booking_repository.get_by_id(db, booking_id)
+    booking.status = "cancelled"
+    booking.cancelled_at = datetime.now(UTC)
+    booking.event.seats_available = Event.seats_available + booking.tickets
+    db.flush()
+    db.refresh(booking)
+    db.commit()
+    return booking

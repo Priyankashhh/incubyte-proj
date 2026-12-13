@@ -8,6 +8,10 @@ def add(db: Session, booking: Booking) -> None:
     db.add(booking)
 
 
+def get_by_id(db: Session, booking_id: int) -> Booking | None:
+    return db.get(Booking, booking_id)
+
+
 def for_user(db: Session, user_id: int) -> list[Booking]:
     query = (
         select(Booking)
