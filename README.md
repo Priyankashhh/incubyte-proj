@@ -12,7 +12,7 @@
 
 Sign up at `/register`, or with "Sign Up" on `/login`. No admin password is published for the live
 site; the admin dashboard is shown in [Screenshots](#screenshots), and you can create your own admin
-in a [local setup](#local-setup).
+in a [local setup](#local-setup). Admin access for reviewers is available on request.
 
 ## Overview
 
