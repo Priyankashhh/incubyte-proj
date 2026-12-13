@@ -19,7 +19,11 @@ def password_fits_bcrypt(password: str) -> str:
     return password
 
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Name = Annotated[
+    str,
+    # PostgreSQL cannot store NUL characters.
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100, pattern=r"^[^\x00]*$"),
+]
 Password = Annotated[str, AfterValidator(password_fits_bcrypt)]
 
 
