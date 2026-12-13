@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MotionGlobalConfig } from "framer-motion";
 import { expect, test } from "vitest";
 
 import { mockApi, renderApp } from "./helpers.jsx";
@@ -107,4 +108,55 @@ test("S5-01 switches between Log In and Sign Up with the segmented toggle", asyn
   expect(screen.getByLabelText("Name")).toBeTruthy();
   await user.click(screen.getByRole("link", { name: "Log In" }));
   expect(screen.queryByLabelText("Name")).toBeNull();
+});
+
+test("S5-01 the Register button opens the sign-up form", async () => {
+  mockApi({});
+  const user = userEvent.setup();
+  renderApp("/login");
+
+  await user.click(screen.getByRole("button", { name: "Register" }));
+
+  expect(screen.getByRole("button", { name: "Create Pass" })).toBeTruthy();
+});
+
+async function adminLogin(role) {
+  mockApi({
+    "POST /api/auth/login": { access_token: "abc", token_type: "bearer", role },
+    "GET /api/events": [],
+  });
+  const user = userEvent.setup();
+  renderApp("/login");
+  await user.click(screen.getByRole("button", { name: "Admin Login" }));
+  expect(screen.getByRole("heading", { name: "Admin Box-Office Sign In" })).toBeTruthy();
+  await fillLogin(user, "password123");
+  return user;
+}
+
+test("S5-01 Admin Login takes an admin straight to the dashboard", async () => {
+  await adminLogin("admin");
+
+  expect(await screen.findByRole("heading", { name: "Manage events" })).toBeTruthy();
+});
+
+test("S5-01 Admin Login refuses a normal account and keeps no token", async () => {
+  const user = await adminLogin("user");
+
+  expect((await screen.findByRole("alert")).textContent).toBe("This account does not have admin access.");
+  expect(localStorage.getItem("session")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Back to standard sign in" }));
+  expect(screen.queryByRole("heading", { name: "Admin Box-Office Sign In" })).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("S5-01 types the headline out one character at a time", async () => {
+  MotionGlobalConfig.skipAnimations = false;
+  mockApi({});
+  renderApp("/login");
+  const headline = screen.getByRole("heading", { name: "Your night starts here" });
+  const typed = () => headline.querySelector("[data-typed]").textContent;
+
+  expect(typed().length).toBeLessThan(5);
+  await expect.poll(typed, { timeout: 4000 }).toBe("Your night starts here");
+  MotionGlobalConfig.skipAnimations = true;
 });
