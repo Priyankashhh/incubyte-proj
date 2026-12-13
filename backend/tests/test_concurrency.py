@@ -1,9 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
+from sqlalchemy import event as sqlalchemy_event
 from sqlalchemy import func, select
 
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.errors import DomainError
 from app.models import Booking, Event, User
 from app.services import booking_service
@@ -50,3 +51,40 @@ def test_the_last_seats_are_never_oversold(client):
     with SessionLocal() as db:
         assert db.get(Event, event_id).seats_available == 0
         assert db.scalar(select(func.sum(Booking.tickets))) == 3
+
+
+def test_a_booking_cancelled_by_many_requests_is_refunded_once(client):
+    auth_headers(client)
+    user_id = first_user_id()
+    event_id = insert_event(seats_available=10)
+    with SessionLocal() as db:
+        booking_id = booking_service.book(db, user_id, event_id, 3).id
+
+    results = race(lambda db: booking_service.cancel(db, user_id, booking_id))
+
+    assert results == ["Booking is already cancelled"] * 9 + ["ok"]
+    with SessionLocal() as db:
+        assert db.get(Event, event_id).seats_available == 10
+
+
+def test_cancelling_locks_the_event_before_the_booking(client):
+    auth_headers(client)
+    user_id = first_user_id()
+    event_id = insert_event()
+    locked = []
+
+    def record(conn, cursor, statement, *args):
+        if "FOR UPDATE" in statement:
+            locked.append("bookings" if "FROM bookings" in statement else "events")
+
+    with SessionLocal() as db:
+        booking_id = booking_service.book(db, user_id, event_id, 1).id
+    sqlalchemy_event.listen(engine, "before_cursor_execute", record)
+    try:
+        with SessionLocal() as db:
+            booking_service.cancel(db, user_id, booking_id)
+    finally:
+        sqlalchemy_event.remove(engine, "before_cursor_execute", record)
+
+    # The same order as booking takes, so the two can never deadlock.
+    assert locked == ["events", "bookings"]
