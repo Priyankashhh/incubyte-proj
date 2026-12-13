@@ -81,3 +81,11 @@ def test_a_negative_price_filter_is_a_422(client, user):
     response = client.get("/api/events/search", params={"min_price": "-1"}, headers=user)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("blank", ["", "   "], ids=["empty", "spaces"])
+def test_blank_filters_are_ignored(client, user, blank):
+    insert_event(code="A")
+    names = ["name", "venue", "city", "category", "date_from", "date_to", "min_price", "max_price"]
+
+    assert search(client, user, **dict.fromkeys(names, blank)) == ["A"]
