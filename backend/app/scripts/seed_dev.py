@@ -47,7 +47,7 @@ def refusal(database_url: str) -> str | None:
     return None
 
 
-def seed(db: Session) -> int:
+def seed(db: Session, events: list[tuple] = EVENTS) -> int:
     """Adds the sample events that are missing and returns how many."""
     existing = set(db.scalars(select(Event.code)))
     tonight = datetime.now(UTC).replace(hour=14, minute=0, second=0, microsecond=0)
@@ -64,7 +64,7 @@ def seed(db: Session) -> int:
             artist_name=artist,
             artist_bio=bio,
         )
-        for code, name, venue, city, category, days, price, seats, artist, bio in EVENTS
+        for code, name, venue, city, category, days, price, seats, artist, bio in events
         if code not in existing
     ]
     db.add_all(new)
