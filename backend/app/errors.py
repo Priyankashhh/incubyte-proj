@@ -40,6 +40,11 @@ class EventInPast(DomainError):
     detail = "Event start time must be in the future"
 
 
+class EventNotFound(DomainError):
+    status_code = 404
+    detail = "Event not found"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:

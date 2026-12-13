@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, require_admin
@@ -9,9 +9,10 @@ from app.models import Event
 from app.schemas.events import EventCreate, EventResponse, EventSearch, EventUpdate
 from app.services import event_service
 
+# The database id is a 32-bit integer; anything larger would crash the query.
+EventId = Annotated[int, Path(ge=1, le=2**31 - 1)]
+
 router = APIRouter(prefix="/api/events", tags=["events"])
-
-
 logged_in = [Depends(current_user)]
 admin_only = [Depends(require_admin)]
 
@@ -37,6 +38,6 @@ def create_event(body: EventCreate, db: Annotated[Session, Depends(get_db)]) -> 
 
 @router.put("/{event_id}", response_model=EventResponse)
 def update_event(
-    event_id: int, body: EventUpdate, db: Annotated[Session, Depends(get_db)]
+    event_id: EventId, body: EventUpdate, db: Annotated[Session, Depends(get_db)]
 ) -> Event:
     return event_service.update(db, event_id, body)
