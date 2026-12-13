@@ -39,3 +39,23 @@ def test_cancelling_needs_a_login(client, user):
     booking = book(client, user, insert_event())
 
     assert cancel(client, {}, booking["id"]).status_code == 401
+
+
+@pytest.mark.parametrize("role", ["user", "admin"])
+def test_only_the_owner_can_cancel_a_booking(client, user, role):
+    event_id = insert_event(seats_available=10)
+    booking = book(client, user, event_id, 3)
+    other = auth_headers(client, role, email="other@example.com")
+
+    response = cancel(client, other, booking["id"])
+
+    assert response.status_code == 403
+    assert response.json() == {"detail": "You can only cancel your own bookings"}
+    assert seats_of(client, user) == 7
+
+
+@pytest.mark.parametrize(
+    "booking_id, status", [(999999, 404), (99999999999999999999, 422)], ids=["unknown", "huge"]
+)
+def test_cancelling_a_missing_booking_is_refused(client, user, booking_id, status):
+    assert cancel(client, user, booking_id).status_code == status
