@@ -161,3 +161,21 @@ def test_an_update_cannot_take_another_events_code(client, admin):
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Event code is already in use"}
+
+
+def test_a_started_event_cannot_be_edited(client, admin):
+    event_id = insert_event(starts_at=days_from_now(-1))
+
+    response = update(client, admin, event_id, starts_at=days_from_now(5))
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Event has already started"}
+
+
+def test_an_event_cannot_be_moved_into_the_past(client, admin):
+    event = create(client, admin).json()
+
+    response = update(client, admin, event["id"], starts_at=days_from_now(-1))
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Event start time must be in the future"}
