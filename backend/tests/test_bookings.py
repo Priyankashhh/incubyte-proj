@@ -1,7 +1,8 @@
 import pytest
+from sqlalchemy import event as sqlalchemy_event
 from sqlalchemy import func, select
 
-from app.database import SessionLocal
+from app.database import SessionLocal, engine
 from app.models import Booking
 from tests.helpers import auth_headers, days_from_now, event_body, insert_event
 
@@ -131,3 +132,21 @@ def test_my_bookings_are_mine_newest_first_with_event_details(client, user):
 
 def test_my_bookings_need_a_login(client):
     assert my_bookings(client, {}).status_code == 401
+
+
+def test_my_bookings_are_read_in_one_query(client, user):
+    for code in ("A", "B", "C"):
+        book(client, user, insert_event(code=code))
+    statements = []
+
+    def record(conn, cursor, statement, *args):
+        statements.append(statement)
+
+    sqlalchemy_event.listen(engine, "before_cursor_execute", record)
+    try:
+        my_bookings(client, user)
+    finally:
+        sqlalchemy_event.remove(engine, "before_cursor_execute", record)
+
+    # One to load the user from the token, one for the bookings and their events.
+    assert len(statements) == 2
