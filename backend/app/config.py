@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     @field_validator("database_url", "test_database_url")
     @classmethod
     def url_must_be_safe_to_use(cls, url: str) -> str:
+        # Neon hands out postgres:// or postgresql://, which SQLAlchemy would not run on psycopg 3.
+        for scheme in ("postgres://", "postgresql://"):
+            if url.startswith(scheme):
+                url = "postgresql+psycopg://" + url.removeprefix(scheme)
         # An unencoded "@" moves part of the password into the host name, which errors print.
         if url.count("@") > 1:
             raise ValueError("URL-encode special characters in the password (@ is %40)")
@@ -34,6 +38,13 @@ class Settings(BaseSettings):
             except Exception:
                 raise ValueError("not a valid database URL") from None
         return url
+
+    @field_validator("cors_origins")
+    @classmethod
+    def origins_must_match_what_browsers_send(cls, origins: str) -> str:
+        # A browser's Origin header never ends in "/".
+        cleaned = (origin.strip().rstrip("/") for origin in origins.split(","))
+        return ",".join(origin for origin in cleaned if origin)
 
 
 @lru_cache
