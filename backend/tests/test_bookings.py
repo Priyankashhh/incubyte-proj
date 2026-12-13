@@ -1,5 +1,8 @@
 import pytest
+from sqlalchemy import func, select
 
+from app.database import SessionLocal
+from app.models import Booking
 from tests.helpers import auth_headers, event_body, insert_event
 
 
@@ -15,6 +18,11 @@ def book(client, headers, event_id, tickets=1):
 
 def seats_of(client, headers):
     return client.get("/api/events", headers=headers).json()[0]["seats_available"]
+
+
+def count_bookings():
+    with SessionLocal() as session:
+        return session.scalar(select(func.count(Booking.id)))
 
 
 def test_booking_takes_seats_and_returns_the_booking(client, user):
@@ -40,3 +48,18 @@ def test_booking_takes_seats_and_returns_the_booking(client, user):
 
 def test_booking_needs_a_login(client):
     assert book(client, {}, insert_event()).status_code == 401
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"tickets": bad} for bad in (0, -1, 2.5, "2", True, None, 3_000_000_000)] + [{}],
+    ids=["zero", "negative", "fraction", "string", "bool", "null", "huge", "missing"],
+)
+def test_an_invalid_ticket_count_is_a_422_and_changes_nothing(client, user, body):
+    event_id = insert_event(seats_available=10)
+
+    response = client.post(f"/api/events/{event_id}/book", json=body, headers=user)
+
+    assert response.status_code == 422
+    assert seats_of(client, user) == 10
+    assert count_bookings() == 0
