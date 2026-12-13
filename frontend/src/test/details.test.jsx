@@ -29,6 +29,15 @@ test("S5-06 See more opens the event details under labelled facts", async () => 
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
+test("S5-06 closing the details returns focus to the button that opened them", async () => {
+  mockApi({ "GET /api/events": [anEvent()] });
+  const { user, hero, dialog } = await openDetails();
+
+  await user.click(dialog.getByRole("button", { name: "Close" }));
+
+  expect(document.activeElement).toBe(hero.getByRole("button", { name: "See more about Event 1" }));
+});
+
 test("S5-06 clicking the card itself opens the details", async () => {
   mockApi({ "GET /api/events": [anEvent()] });
   const user = userEvent.setup();
