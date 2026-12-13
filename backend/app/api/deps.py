@@ -5,6 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.errors import NotAdmin
 from app.models import User
 from app.services import auth_service
 
@@ -20,4 +21,6 @@ def current_user(
 
 
 def require_admin(user: Annotated[User, Depends(current_user)]) -> User:
+    if user.role != "admin":
+        raise NotAdmin
     return user

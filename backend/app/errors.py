@@ -26,6 +26,11 @@ class NotAuthenticated(DomainError):
     headers = {"WWW-Authenticate": "Bearer"}
 
 
+class NotAdmin(DomainError):
+    status_code = 403
+    detail = "Admin access required"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:
