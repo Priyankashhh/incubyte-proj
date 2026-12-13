@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, time
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Event
@@ -16,8 +16,7 @@ def get_by_id(db: Session, event_id: int, *, lock: bool = False) -> Event | None
     return db.get(Event, event_id, with_for_update=lock)
 
 
-def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
-    search = search or EventSearch()
+def _conditions(search: EventSearch) -> list[ColumnElement[bool]]:
     conditions = []
     text_filters = (
         (Event.name, search.name),
@@ -39,6 +38,11 @@ def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
         conditions.append(Event.price >= search.min_price)
     if search.max_price is not None:
         conditions.append(Event.price <= search.max_price)
+    return conditions
+
+
+def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
+    conditions = _conditions(search) if search else []
     query = (
         select(Event)
         .where(Event.starts_at > func.now(), *conditions)
