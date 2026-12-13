@@ -15,8 +15,12 @@ from app.repositories import event_repository
 from app.schemas.events import EventCreate, EventSearch, EventUpdate
 
 
-def _commit(db: Session) -> None:
+def _save(db: Session, event: Event) -> None:
     try:
+        db.flush()
+        # Reload before committing, while no one else can delete the row. The response then
+        # shows stored values, e.g. a price of 499 as 499.00.
+        db.refresh(event)
         db.commit()
     except IntegrityError:
         # Input is validated, so the unique code is the only constraint left to break.
@@ -36,9 +40,7 @@ def create(db: Session, data: EventCreate) -> Event:
     _require_future(data.starts_at)
     event = Event(**data.model_dump())
     event_repository.add(db, event)
-    _commit(db)
-    # Reload so the response shows stored values, e.g. a price of 499 as 499.00.
-    db.refresh(event)
+    _save(db, event)
     return event
 
 
@@ -62,8 +64,7 @@ def update(db: Session, event_id: int, data: EventUpdate) -> Event:
         _require_future(data.starts_at)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(event, field, value)
-    _commit(db)
-    db.refresh(event)
+    _save(db, event)
     return event
 
 
@@ -81,6 +82,5 @@ def add_seats(db: Session, event_id: int, seats: int) -> Event:
     _require_not_started(event)
     # Added inside the database, so two simultaneous requests cannot overwrite each other.
     event.seats_available = Event.seats_available + seats
-    db.commit()
-    db.refresh(event)
+    _save(db, event)
     return event
