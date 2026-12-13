@@ -243,3 +243,12 @@ def test_an_invalid_seat_count_is_a_422_and_changes_nothing(client, admin, seats
 
     assert add_seats(client, admin, event["id"], seats).status_code == 422
     assert client.get("/api/events", headers=admin).json() == [event]
+
+
+def test_seats_cannot_be_added_to_a_started_event(client, admin):
+    event_id = insert_event(starts_at=days_from_now(-1))
+
+    response = add_seats(client, admin, event_id, 5)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Event has already started"}
