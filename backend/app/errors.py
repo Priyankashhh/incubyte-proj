@@ -45,6 +45,10 @@ class EventNotFound(DomainError):
     detail = "Event not found"
 
 
+class EventAlreadyStarted(DomainError):
+    detail = "Event has already started"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:

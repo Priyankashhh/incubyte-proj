@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import DuplicateEventCode, EventInPast, EventNotFound
+from app.errors import DuplicateEventCode, EventAlreadyStarted, EventInPast, EventNotFound
 from app.models import Event
 from app.repositories import event_repository
 from app.schemas.events import EventCreate, EventSearch, EventUpdate
@@ -43,8 +43,16 @@ def _get(db: Session, event_id: int) -> Event:
     return event
 
 
+def _require_not_started(event: Event) -> None:
+    if event.starts_at <= datetime.now(UTC):
+        raise EventAlreadyStarted
+
+
 def update(db: Session, event_id: int, data: EventUpdate) -> Event:
     event = _get(db, event_id)
+    _require_not_started(event)
+    if data.starts_at:
+        _require_future(data.starts_at)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(event, field, value)
     _commit(db)
