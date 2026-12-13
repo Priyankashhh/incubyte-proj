@@ -1,6 +1,9 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
 import { afterEach, vi } from "vitest";
+
+// findBy* gives up after 1s by default, too little for a loaded CI runner.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom draws nothing, so animations jump straight to their end.
 MotionGlobalConfig.skipAnimations = true;

@@ -26,7 +26,7 @@ def create_app() -> FastAPI:
     app.include_router(bookings.router)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[origin.strip() for origin in get_settings().cors_origins.split(",")],
+        allow_origins=get_settings().cors_origins.split(","),
         allow_methods=["*"],
         allow_headers=["*"],
     )

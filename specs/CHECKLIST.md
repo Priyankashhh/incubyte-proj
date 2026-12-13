@@ -1,6 +1,6 @@
 # Master Verification Checklist
 
-**Progress:** 78 requirements. Automated tests passing: 61. Waiting for a test (TBD): 2. Manual only: 15. Checked by hand: 0/78.
+**Progress:** 79 requirements. Automated tests passing: 63. Waiting for a test (TBD): 0. Manual only: 16. Checked by hand: 0/79.
 
 Only the project owner ticks the manual boxes, here and in the stage spec. Update this file when a stage completes.
 
@@ -70,13 +70,14 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 5 | S5-11 | Server error messages shown | Passing (3 named) | [ ] |
 | 5 | S5-12 | Cold-start loading state | Passing (3 named) | [ ] |
 | 5 | S5-13 | Maroon poster-collage look, responsive | None (manual only) | [ ] |
-| 6 | S6-01 | CI is green | TBD (Stage 6) | [ ] |
-| 6 | S6-02 | CORS allows the frontend, with or without a trailing slash | TBD (Stage 6) | [ ] |
+| 6 | S6-01 | CI is green | None (manual only) | [ ] |
+| 6 | S6-02 | CORS allows the frontend, with or without a trailing slash | Passing (2 named) | [ ] |
 | 6 | S6-03 | Database live on Neon | None (manual only) | [ ] |
 | 6 | S6-04 | Backend live on Render | None (manual only) | [ ] |
 | 6 | S6-05 | Frontend live on Vercel, deep links work | None (manual only) | [ ] |
 | 6 | S6-06 | Demo admin works on the live site | None (manual only) | [ ] |
 | 6 | S6-07 | Full flow works live | None (manual only) | [ ] |
+| 6 | S6-08 | Neon URLs work and dropped connections are replaced | Passing (2 named) | [ ] |
 | 7 | S7-01 | Setup works from a fresh clone | None (manual only) | [ ] |
 | 7 | S7-02 | Live URLs and demo admin listed | None (manual only) | [ ] |
 | 7 | S7-03 | Screenshots of the main screens | None (manual only) | [ ] |

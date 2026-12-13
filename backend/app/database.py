@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# Neon drops idle connections when it scales to zero.
+engine = create_engine(get_settings().database_url, pool_pre_ping=True, pool_recycle=300)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 
