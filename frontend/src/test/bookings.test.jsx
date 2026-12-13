@@ -88,3 +88,13 @@ test("S5-11 shows why a cancel was refused", async () => {
 
   expect((await screen.findByRole("alert")).textContent).toBe("Event has already started");
 });
+
+test("S5-08 counts confirmed and cancelled passes", async () => {
+  open({ "GET /api/bookings/me": [aBooking(), aBooking({ id: 9 }), cancelled] });
+
+  await section("Confirmed");
+
+  const count = (label) => screen.getByText(label, { selector: "dt" }).nextSibling.textContent;
+  expect(count("Confirmed passes")).toBe("2");
+  expect(count("Cancelled")).toBe("1");
+});
