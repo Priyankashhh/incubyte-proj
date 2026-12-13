@@ -36,7 +36,7 @@ A React + Tailwind single-page app: a dark-maroon poster-collage event discovery
 
 ## 4. Constraints & Implementation Rules
 - Auth wall stays: visitors are sent to `/login`. A 401 (except on login) clears the session and redirects. The UI role check is cosmetic; the server enforces it.
-- Money is shown as `₹` plus `toFixed(2)`; dates in local time, sent as ISO UTC.
+- Money is shown in rupees with Indian grouping, paise only when not zero; dates in local time, sent as ISO UTC.
 - QR encodes only the booking reference, no personal data.
 - Show server `detail` messages as plain text; no `dangerouslySetInnerHTML`.
 - Every control works against the existing API: no social or OTP sign-in buttons.
