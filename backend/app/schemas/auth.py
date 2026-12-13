@@ -30,6 +30,18 @@ class RegisterRequest(BaseModel):
     password: Password
 
 
+class LoginRequest(BaseModel):
+    email: Email
+    # No length rules here: a wrong password is just a 401.
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: str
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

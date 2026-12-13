@@ -1,10 +1,10 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import EmailAlreadyRegistered
+from app.errors import EmailAlreadyRegistered, InvalidCredentials
 from app.models import User
 from app.repositories import user_repository
-from app.security import hash_password
+from app.security import create_token, hash_password, verify_password
 
 
 def register(db: Session, name: str, email: str, password: str) -> User:
@@ -16,3 +16,11 @@ def register(db: Session, name: str, email: str, password: str) -> User:
         # The unique constraint decides, so two simultaneous sign-ups cannot both succeed.
         raise EmailAlreadyRegistered from None
     return user
+
+
+def login(db: Session, email: str, password: str) -> tuple[str, str]:
+    """Returns (token, role)."""
+    user = user_repository.get_by_email(db, email)
+    if user is None or not verify_password(password, user.password_hash):
+        raise InvalidCredentials
+    return create_token(user.id), user.role

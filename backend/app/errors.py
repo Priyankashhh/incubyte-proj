@@ -14,6 +14,12 @@ class EmailAlreadyRegistered(DomainError):
     detail = "Email is already registered"
 
 
+class InvalidCredentials(DomainError):
+    status_code = 401
+    detail = "Incorrect email or password"
+    headers = {"WWW-Authenticate": "Bearer"}
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:

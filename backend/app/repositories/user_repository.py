@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import User
@@ -5,3 +6,7 @@ from app.models import User
 
 def add(db: Session, user: User) -> None:
     db.add(user)
+
+
+def get_by_email(db: Session, email: str) -> User | None:
+    return db.scalar(select(User).where(User.email == email))
