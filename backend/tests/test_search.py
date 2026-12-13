@@ -39,3 +39,17 @@ def test_city_matches_part_of_it_ignoring_case(client, user):
     insert_event(code="NONE")
 
     assert search(client, user, city="mumbai") == ["A"]
+
+
+def test_category_matches_exactly_and_filters_combine(client, user):
+    insert_event(code="A", category="concert", venue="City Arena")
+    insert_event(code="B", category="sports", venue="City Arena")
+    insert_event(code="C", category="concert", venue="Town Hall")
+
+    assert search(client, user, category="concert", venue="arena") == ["A"]
+
+
+def test_an_unknown_category_is_a_422(client, user):
+    response = client.get("/api/events/search", params={"category": "con"}, headers=user)
+
+    assert response.status_code == 422
