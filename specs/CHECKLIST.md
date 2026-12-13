@@ -57,15 +57,15 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 4 | S4-13 | Concurrent double cancel refunds once | Passing (2 named) | [ ] |
 | 4 | S4-14 | Returning seats cannot overflow the column | Passing (1 named) | [ ] |
 | 4 | S4-15 | A burst of 100 requests does not exhaust the connection pool | Passing (1 named) | [ ] |
-| 5 | S5-01 | Register and login | Passing (8 named) | [ ] |
-| 5 | S5-02 | Auth wall and 401 redirect | Passing (3 named) | [ ] |
+| 5 | S5-01 | Register and login | Passing (9 named) | [ ] |
+| 5 | S5-02 | Auth wall and 401 redirect | Passing (4 named) | [ ] |
 | 5 | S5-03 | TV wall hero of 3 to 4 events, Book Now and See More | Passing (9 named) | [ ] |
 | 5 | S5-04 | Geolocation with manual city fallback | Passing (4 named) | [ ] |
-| 5 | S5-05 | Search, city and category filtering | Passing (6 named) | [ ] |
-| 5 | S5-06 | Event details and Artist spotlight | Passing (6 named) | [ ] |
-| 5 | S5-07 | Book with validation; disabled when sold out or started | Passing (8 named) | [ ] |
-| 5 | S5-08 | Ticket slips with info, locked total, ID and QR | Passing (4 named) | [ ] |
-| 5 | S5-09 | Cancel shown only when eligible | Passing (2 named) | [ ] |
+| 5 | S5-05 | Search, city and category filtering | Passing (8 named) | [ ] |
+| 5 | S5-06 | Event details and Artist spotlight | Passing (7 named) | [ ] |
+| 5 | S5-07 | Book with validation; disabled when sold out or started | Passing (10 named) | [ ] |
+| 5 | S5-08 | Ticket slips with info, locked total, ID and QR | Passing (5 named) | [ ] |
+| 5 | S5-09 | Cancel shown only when eligible | Passing (3 named) | [ ] |
 | 5 | S5-10 | Admin CRUD and add seats | Passing (7 named) | [ ] |
 | 5 | S5-11 | Server error messages shown | Passing (3 named) | [ ] |
 | 5 | S5-12 | Cold-start loading state | Passing (3 named) | [ ] |
