@@ -33,3 +33,8 @@ A reviewer can understand, run and judge the project from the repository alone.
 | S7-05 | "My AI Usage" section | None (manual only) | Read it: it is your own reflection | [ ] |
 | S7-06 | All sessions in `prompts/` | None (manual only) | Compare with the local session files | [ ] |
 | S7-07 | Red-green history and co-author trailers | None (manual only) | Read `git log` | [ ] |
+
+## 7. Verification Notes (2026-12-13)
+- Fresh clone at `19bc3aa`: ruff clean, 171 backend tests (94% coverage), 72 frontend tests, build succeeded. `create_admin`, `seed_demo` and the two dev servers were not run there (S7-01 stays unchecked).
+- Pending from the author: live URLs, demo admin password (S7-02), screenshots in `docs/screenshots/` (S7-03), Gemini line and reflection (S7-05).
+- S7-06: the Stage 6 transcript was missing and four others were cut short; all were copied in full from the local session files. The Stage 7 transcript is still to be exported when the session ends. Gemini sessions are not in `prompts/`.

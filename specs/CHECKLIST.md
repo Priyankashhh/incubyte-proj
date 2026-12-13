@@ -4,6 +4,8 @@
 
 Only the project owner ticks the manual boxes, here and in the stage spec. Update this file when a stage completes.
 
+Stage 7 verification notes are in section 7 of `stage-7-readme.md`.
+
 | Stage | ID | Requirement | Automated Test Status | Manual Check |
 |---|---|---|---|---|
 | 1 | S1-01 | Health endpoint answers | Passing (1 named) | [ ] |

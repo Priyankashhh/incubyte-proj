@@ -1,0 +1,187 @@
+# Event Ticket Booking System
+
+## Live deployment
+
+| What | Link |
+|---|---|
+| Frontend (Vercel) | `<LIVE_VERCEL_URL>` |
+| Backend API (Render) | `<LIVE_RENDER_URL>` |
+| Interactive API docs | `<LIVE_RENDER_URL>/docs` |
+
+> Render's free tier sleeps when idle, so the first request can take about 30–50 seconds.
+
+**Demo admin:** `admin@admitone.demo` / `<DEMO_ADMIN_PASSWORD>`
+
+Normal users can sign up at `/register`, or with "Sign Up" on `/login`.
+
+## Overview
+
+Users browse and search upcoming events, book tickets, see their tickets with a QR code and cancel
+them. Admins create, edit and delete events and add seats. Built test-first as a TDD kata.
+
+**Stack:** FastAPI, SQLAlchemy 2, PostgreSQL (`psycopg`), React (Vite, JSX), Tailwind CSS,
+Framer Motion.
+
+## Architecture
+
+```
+backend/app/api/           HTTP only: routes and dependencies
+backend/app/services/      business rules
+backend/app/repositories/  queries only
+PostgreSQL                 via SQLAlchemy 2 and psycopg
+```
+
+Services raise the errors in `app/errors.py`, and one handler turns them into
+`{"detail": "..."}`.
+
+### Security and auth
+
+- Passwords are hashed with bcrypt and must be 8 to 72 UTF-8 bytes (72 is bcrypt's limit).
+- Login returns an HS256 JWT. The role is read from the database on every request, not trusted from
+  the token.
+- Public registration always creates a normal `user`. Admins are made only by a command-line script.
+- Validation errors report the field and the reason, never the submitted value, so a password is not
+  echoed back.
+- The API refuses to start with a `JWT_SECRET` shorter than 32 characters.
+
+### Concurrency and data integrity
+
+- Booking locks the event row (`SELECT ... FOR UPDATE`), so simultaneous requests cannot oversell.
+- Cancellation locks the event row and then the booking row. The fixed order (event before booking)
+  prevents deadlocks, and checking the status under both locks prevents a double refund.
+- `total_price` is stored on the booking as `Numeric(10, 2)`, so a later price change does not
+  alter it. Money is never a float.
+- "My bookings" loads events with `joinedload(Booking.event)`, avoiding N+1 queries.
+- An event with bookings cannot be deleted (`ON DELETE RESTRICT`).
+
+### Frontend
+
+- Routes: `/login`, `/register`, `/` (events), `/bookings` and an admin-only `/admin`.
+- Each ticket has a reference such as `TKT-CODE-000001` and a QR code (`qrcode.react`) holding no
+  personal data.
+- "Near you" matches your location to the nearest city in a built-in list. Coordinates never leave
+  the browser.
+
+### API
+
+| Method and path | Who |
+|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | anyone |
+| `GET /api/events`, `GET /api/events/search` | logged in |
+| `POST /api/events/{id}/book` | logged in |
+| `GET /api/bookings/me`, `POST /api/bookings/{id}/cancel` | logged in (own bookings) |
+| `POST /api/events`, `PUT` and `DELETE /api/events/{id}`, `POST /api/events/{id}/add-seats` | admin |
+| `GET /api/health` | anyone |
+
+## Local setup
+
+**You need:** Python 3.13, [`uv`](https://docs.astral.sh/uv/), Node 20+ and a running PostgreSQL.
+
+### 1. Clone and configure the backend
+
+```sh
+git clone https://github.com/Priyankashhh/incubyte-proj.git
+cd incubyte-proj/backend
+cp .env.example .env
+```
+
+Edit `backend/.env`:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | the app database, with your PostgreSQL password |
+| `TEST_DATABASE_URL` | a different database whose name ends in `_test` |
+| `JWT_SECRET` | 32+ characters; `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+
+URL-encode special characters in the password (`@` is `%40`, `#` is `%23`).
+
+### 2. Create the databases and an admin, then run the API
+
+Run these from `backend/`:
+
+```sh
+uv sync
+uv run python -m app.scripts.create_databases
+uv run python -m app.scripts.create_admin admin@example.com "Site Admin"   # prompts for a password
+uv run python -m app.scripts.seed_demo    # optional: six demo events, local databases only
+uv run uvicorn app.main:app --reload
+```
+
+The API is at <http://127.0.0.1:8000> and its docs at <http://127.0.0.1:8000/docs>.
+
+### 3. Run the frontend
+
+In a second terminal, from the repository root:
+
+```sh
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+## Testing and CI
+
+| Where | Command | Checks |
+|---|---|---|
+| `backend/` | `uv run ruff check .` | lint |
+| `backend/` | `uv run pytest --cov=app` | API, business rules, concurrency, coverage |
+| `frontend/` | `npm test` | component and page tests (Vitest) |
+| `frontend/` | `npm run build` | production build |
+
+The backend tests need a running PostgreSQL. As a safety guard they refuse to run unless the
+`TEST_DATABASE_URL` database name ends in `_test` and differs from the `DATABASE_URL` one, so they
+cannot wipe real data.
+
+### Test report
+
+From a fresh clone on 2026-12-13, at the code in commit `19bc3aa`:
+
+```
+$ uv run ruff check .
+All checks passed!
+
+$ uv run pytest --cov=app
+TOTAL                                      665     43    94%
+171 passed, 1 warning in 202.69s (0:03:22)
+
+$ npm test
+ Test Files  11 passed (11)
+      Tests  72 passed (72)
+
+$ npm run build
+✓ built in 13.41s
+```
+
+Most uncovered lines are command-line entry points (`create_databases.py`, `seed_demo.py`).
+
+**CI:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every push
+and on pull requests to `main`: one job lints and tests the backend against PostgreSQL 16, the other
+tests and builds the frontend on Node 20.
+
+## Screenshots
+
+![Events home page](docs/screenshots/hero.png)
+
+![My bookings with QR tickets](docs/screenshots/bookings-qr.png)
+
+![Admin dashboard](docs/screenshots/admin.png)
+
+## My AI Usage
+
+- **Claude Code** was used across all seven stages:
+  - Spec-Driven Development: each stage has a spec in [`specs/`](specs/) written before its code.
+  - TDD: a failing `test:` commit, then the `feat:` commit that passes it. History is never
+    squashed or rebased.
+  - Skills and plugins, including a TDD workflow, frontend design, web interface guidelines and
+    Ponytail code review.
+  - A fact-forcing hook that made the assistant state what a command was for before running it.
+  - AI-assisted commits carry a `Co-authored-by: Claude Code` trailer.
+- **Gemini** was also used: `[PRIYANKA: one line on what you used Gemini for]`
+- The unedited Claude Code session transcripts are in [`prompts/`](prompts/).
+
+### My reflection
+
+> **[MY PERSONAL REFLECTION — TO BE WRITTEN BY PRIYANKA]**
