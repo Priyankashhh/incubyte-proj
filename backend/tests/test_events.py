@@ -128,3 +128,11 @@ def test_an_admin_updates_only_the_fields_sent(client, admin):
 )
 def test_updating_a_missing_event_is_refused(client, admin, event_id, status):
     assert update(client, admin, event_id, name="Rock Day").status_code == status
+
+
+@pytest.mark.parametrize("role, status", [(None, 401), ("user", 403)], ids=["anonymous", "user"])
+def test_only_an_admin_can_update_events(client, role, status):
+    event_id = insert_event()
+    headers = auth_headers(client, role) if role else {}
+
+    assert update(client, headers, event_id, name="Mine now").status_code == status
