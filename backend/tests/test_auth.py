@@ -116,3 +116,21 @@ def test_login_rejects_bad_credentials_with_one_message(client, credentials):
     assert response.status_code == 401
     assert response.json() == {"detail": "Incorrect email or password"}
     assert response.headers["www-authenticate"] == "Bearer"
+
+
+@pytest.mark.parametrize(
+    "path, body, status",
+    [
+        # PostgreSQL cannot store NUL, and a lone surrogate cannot be encoded as UTF-8.
+        ("register", '{"name":"a\\u0000b","email":"asha@example.com","password":"abcdefgh"}', 422),
+        ("login", '{"email":"asha@example.com","password":"\\ud800abcdefgh"}', 401),
+    ],
+)
+def test_unstorable_characters_are_refused_not_a_server_error(client, path, body, status):
+    register(client, email="asha@example.com")
+
+    response = client.post(
+        f"/api/auth/{path}", content=body, headers={"content-type": "application/json"}
+    )
+
+    assert response.status_code == status
