@@ -150,3 +150,13 @@ def test_my_bookings_are_read_in_one_query(client, user):
 
     # One to load the user from the token, one for the bookings and their events.
     assert len(statements) == 2
+
+
+def test_the_total_keeps_its_price_after_a_price_change(client, user):
+    event_id = insert_event(price="499.00")
+    book(client, user, event_id, 2)
+    admin = auth_headers(client, "admin")
+
+    client.put(f"/api/events/{event_id}", json={"price": "999.00"}, headers=admin)
+
+    assert my_bookings(client, user).json()[0]["total_price"] == "998.00"
