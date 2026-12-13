@@ -44,3 +44,22 @@ test("S5-01 shows the server message for a wrong password", async () => {
   expect((await screen.findByRole("alert")).textContent).toBe("Incorrect email or password");
   expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
 });
+
+test("S5-01 registers, logs in and opens the events page", async () => {
+  const calls = mockApi({
+    "POST /api/auth/register": [201, { id: 1, name: "Ana", email: "ana@example.com", role: "user" }],
+    "POST /api/auth/login": { access_token: "abc", token_type: "bearer", role: "user" },
+    "GET /api/events": [],
+  });
+  const user = userEvent.setup();
+  renderApp("/register");
+
+  await user.type(screen.getByLabelText("Name"), "Ana");
+  await user.type(screen.getByLabelText("Email"), "ana@example.com");
+  await user.type(screen.getByLabelText("Password"), "password123");
+  await user.click(screen.getByRole("button", { name: "Create account" }));
+
+  expect(await screen.findByRole("heading", { name: "You are invited" })).toBeTruthy();
+  expect(calls[0].body).toEqual({ name: "Ana", email: "ana@example.com", password: "password123" });
+  expect(calls[1].path).toBe("/api/auth/login");
+});
