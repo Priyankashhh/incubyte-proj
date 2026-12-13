@@ -31,3 +31,11 @@ def test_venue_matches_part_of_it_ignoring_case(client, user):
     insert_event(code="B", venue="Town Hall")
 
     assert search(client, user, venue="arena") == ["A"]
+
+
+def test_city_matches_part_of_it_ignoring_case(client, user):
+    insert_event(code="A", city="Navi Mumbai")
+    insert_event(code="B", city="Pune")
+    insert_event(code="NONE")
+
+    assert search(client, user, city="mumbai") == ["A"]
