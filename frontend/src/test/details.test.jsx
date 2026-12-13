@@ -21,7 +21,7 @@ test("S5-06 See more opens the event details under labelled facts", async () => 
   for (const label of ["Date", "Venue", "City", "Category", "Price", "Seats"]) {
     expect(dialog.getByText(label, { selector: "dt" })).toBeTruthy();
   }
-  for (const value of ["Town Hall", "Pune", "concert", "250.00"]) {
+  for (const value of ["Town Hall", "Pune", "Concert", "250.00"]) {
     expect(dialog.getByText(value, { selector: "dd" })).toBeTruthy();
   }
 

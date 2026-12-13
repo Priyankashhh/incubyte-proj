@@ -1,4 +1,4 @@
-import { CATEGORIES } from "../lib/categories.js";
+import { CATEGORIES, titled } from "../lib/categories.js";
 import { toLocalInput } from "../lib/format.js";
 
 const OPTIONAL = ["city", "artist_name", "artist_bio"];
@@ -30,10 +30,10 @@ export default function EventForm({ event, busy, onSave, onCancel }) {
       {input("City", "city", { maxLength: 100 })}
       <label className="field-label">
         Category
-        <select className="field bg-paper capitalize" name="category" defaultValue={event?.category ?? "concert"}>
+        <select className="field bg-paper" name="category" defaultValue={event?.category ?? "concert"}>
           {CATEGORIES.map((category) => (
             <option key={category} value={category}>
-              {category}
+              {titled(category)}
             </option>
           ))}
         </select>

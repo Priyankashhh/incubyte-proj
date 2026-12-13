@@ -1,4 +1,4 @@
-import { CATEGORIES } from "../lib/categories.js";
+import { CATEGORIES, titled } from "../lib/categories.js";
 import EventGrid from "./EventGrid.jsx";
 import Waking from "./Waking.jsx";
 
@@ -46,11 +46,11 @@ export default function SearchSection({ cities, events, error, waking, filtered,
         </label>
         <label className="field-label">
           Category
-          <select className="field bg-paper capitalize" name="category">
+          <select className="field bg-paper" name="category">
             <option value="">Any category</option>
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
-                {category}
+                {titled(category)}
               </option>
             ))}
           </select>

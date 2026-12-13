@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { titled } from "../lib/categories.js";
 import { hasStarted, money, when } from "../lib/format.js";
 import BookingForm from "./BookingForm.jsx";
 import Stamp from "./Stamp.jsx";
@@ -19,7 +20,7 @@ export default function EventDetails({ event, book, onChanged, onClose }) {
     ["Date", when(event.starts_at)],
     ["Venue", event.venue],
     ["City", event.city ?? "Not listed"],
-    ["Category", event.category],
+    ["Category", titled(event.category)],
     ["Price", money(event.price)],
     ["Seats", event.seats_available],
   ];
