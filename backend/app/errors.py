@@ -49,6 +49,11 @@ class EventAlreadyStarted(DomainError):
     detail = "Event has already started"
 
 
+class EventHasBookings(DomainError):
+    status_code = 409
+    detail = "Event has bookings and cannot be deleted"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:

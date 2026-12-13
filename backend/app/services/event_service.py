@@ -3,7 +3,13 @@ from datetime import UTC, datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import DuplicateEventCode, EventAlreadyStarted, EventInPast, EventNotFound
+from app.errors import (
+    DuplicateEventCode,
+    EventAlreadyStarted,
+    EventHasBookings,
+    EventInPast,
+    EventNotFound,
+)
 from app.models import Event
 from app.repositories import event_repository
 from app.schemas.events import EventCreate, EventSearch, EventUpdate
@@ -62,4 +68,8 @@ def update(db: Session, event_id: int, data: EventUpdate) -> Event:
 
 def delete(db: Session, event_id: int) -> None:
     event_repository.delete(db, _get(db, event_id))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # The foreign key decides, so a booking made at the same moment cannot slip through.
+        raise EventHasBookings from None
