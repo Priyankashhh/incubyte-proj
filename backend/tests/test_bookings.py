@@ -110,3 +110,24 @@ def test_a_total_too_large_to_store_is_refused(client, user):
     assert response.json() == {"detail": "Booking total is too large"}
     assert seats_of(client, user) == 10
     assert count_bookings() == 0
+
+
+def my_bookings(client, headers):
+    return client.get("/api/bookings/me", headers=headers)
+
+
+def test_my_bookings_are_mine_newest_first_with_event_details(client, user):
+    other = auth_headers(client, email="other@example.com")
+    first = book(client, user, insert_event(code="A"), 1).json()
+    second = book(client, user, insert_event(code="B"), 2).json()
+    book(client, other, insert_event(code="C"))
+
+    response = my_bookings(client, user)
+
+    assert response.status_code == 200
+    assert response.json() == [second, first]
+    assert [booking["event"]["code"] for booking in response.json()] == ["B", "A"]
+
+
+def test_my_bookings_need_a_login(client):
+    assert my_bookings(client, {}).status_code == 401
