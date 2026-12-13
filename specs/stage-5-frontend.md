@@ -6,7 +6,7 @@ A React + Tailwind single-page app with a bold editorial print-ticket look, cove
 
 ## 2. Dependencies & Scope
 - Depends on: Stages 2 to 4 endpoints. No backend changes planned.
-- Packages (approval needed before install): `react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `qrcode.react`; dev `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`.
+- Packages (approved 2026-12-13; `vite` and `@vitejs/plugin-react` added as the scaffold): `react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `qrcode.react`; dev `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`.
 - Out of scope: payment, QR scanning or verification, maps, third-party geocoding, TypeScript, public browsing without login.
 
 ## 3. Functional Requirements & Interfaces
@@ -32,6 +32,40 @@ A React + Tailwind single-page app with a bold editorial print-ticket look, cove
 - Show server `detail` messages; no `dangerouslySetInnerHTML`.
 - Responsive, keyboard usable, labelled inputs, readable contrast.
 - Proposed: coordinates are matched to the nearest city from a small built-in list, so no location leaves the browser.
+
+## 4a. Clarifications (locked before the feature branch)
+
+**Visual tokens**
+| Token | Value |
+|---|---|
+| Crimson | `#D41919` |
+| Deep oxblood | `#8E1116` |
+| Warm off-white paper | `#F4EFE6` |
+| Ink black | `#121110` |
+
+**Fonts** (Google Fonts, `display=swap`)
+- Display, condensed uppercase: `Anton`, fallback `Impact, "Arial Narrow", sans-serif`.
+- Ticket codes, dates, prices, stub metadata: `Space Mono`, fallback `ui-monospace, "Courier New", monospace`.
+- Body and forms: `DM Sans`, fallback `system-ui, sans-serif`.
+
+**Ticket motifs**
+- Scalloped or serrated ticket edges and vertical dashed tear-lines.
+- Angled red rubber-stamp badges: `SOLD OUT`, `CANCELLED`, `STARTED`.
+- Inverted black rectangular labels in event details: `DATE`, `VENUE`, `CITY`, `CATEGORY`, `PRICE`, `SEATS`.
+- Artist Spotlight as a postage-stamp framed card, hidden when no event has artist information.
+- Visual references are in `reference_designs/` (local only, not committed). They set the mood; no artwork is copied.
+
+**Backend contract**
+- `PUT /api/events/{id}` rejects `seats_available` with 422 (`extra="forbid"`). The admin edit form has no seats field; top-ups go only through `POST /api/events/{id}/add-seats`.
+- Blank optional fields (`city`, `artist_name`, `artist_bio`) are sent as `null`.
+- `VITE_API_BASE_URL`, default `http://127.0.0.1:8000`, trailing slash stripped; `frontend/.env.example` is committed.
+- The dev server runs on `http://localhost:5173`, the origin `CORS_ORIGINS` allows.
+- QR payload (`QRCodeSVG`): `TKT-<event.code>-<booking.id padded to 6 digits>`, no personal data.
+- `starts_at` is shown in local time. Admin `datetime-local` values are sent as ISO UTC. Search `date_from` and `date_to` are sent as `YYYY-MM-DD` (the server reads them as UTC days).
+
+**Behaviour**
+- "Waking up the box office server..." appears when the first load of a page takes more than 1.5 s.
+- A detected position more than 100 km from every listed city counts as "too far".
 
 ## 5. Edge Cases
 - Location denied, unsupported or far from every city: manual city picker.
