@@ -24,3 +24,19 @@ def create_token(user_id: int) -> str:
     expires = now + timedelta(minutes=get_settings().token_minutes)
     claims = {"sub": str(user_id), "iat": now, "exp": expires}
     return jwt.encode(claims, get_settings().jwt_secret, algorithm=ALGORITHM)
+
+
+def user_id_from_token(token: str) -> int | None:
+    """The user id in a genuine, unexpired token, otherwise None."""
+    try:
+        claims = jwt.decode(
+            token,
+            get_settings().jwt_secret,
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
+        user_id = int(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        return None
+    # Larger values overflow the integer primary key and would fail in the database.
+    return user_id if 0 < user_id < 2**31 else None

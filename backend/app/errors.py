@@ -20,6 +20,12 @@ class InvalidCredentials(DomainError):
     headers = {"WWW-Authenticate": "Bearer"}
 
 
+class NotAuthenticated(DomainError):
+    status_code = 401
+    detail = "Not authenticated"
+    headers = {"WWW-Authenticate": "Bearer"}
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:
