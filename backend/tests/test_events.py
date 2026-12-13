@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from tests.helpers import auth_headers, event_body
+from tests.helpers import auth_headers, days_from_now, event_body
 
 
 @pytest.fixture
@@ -85,3 +85,10 @@ def test_a_duplicate_event_code_is_a_409(client, admin):
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Event code is already in use"}
+
+
+def test_an_event_cannot_be_created_in_the_past(client, admin):
+    response = create(client, admin, starts_at=days_from_now(-1))
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Event start time must be in the future"}
