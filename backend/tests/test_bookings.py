@@ -99,3 +99,14 @@ def test_a_started_event_cannot_be_booked(client, user):
     assert response.status_code == 400
     assert response.json() == {"detail": "Event has already started"}
     assert count_bookings() == 0
+
+
+def test_a_total_too_large_to_store_is_refused(client, user):
+    event_id = insert_event(price="99999999.99", seats_available=10)
+
+    response = book(client, user, event_id, 2)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Booking total is too large"}
+    assert seats_of(client, user) == 10
+    assert count_bookings() == 0
