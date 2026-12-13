@@ -1,10 +1,63 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+)
+
+
+def text_of(max_length: int):
+    # PostgreSQL cannot store NUL characters.
+    return Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=max_length, pattern=r"^[^\x00]*$"
+        ),
+    ]
+
+
+def fits_every_timezone(value: datetime) -> datetime:
+    # Near year 9999, reading the value back in another timezone overflows and breaks the list.
+    if value.year > 9000:
+        raise ValueError("Date is too far in the future")
+    return value
+
+
+Code = text_of(50)
+Title = text_of(200)
+Category = Literal["concert", "conference", "sports", "theatre", "other"]
+StartsAt = Annotated[AwareDatetime, AfterValidator(fits_every_timezone)]
+Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+# strict: "2", 2.5 and true are not whole numbers
+SeatCount = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]
+ShortText = text_of(100)
+Bio = text_of(2000)
 
 
 class EventCreate(BaseModel):
+    code: Code
+    name: Title
+    venue: Title
+    category: Category
+    starts_at: StartsAt
+    price: Price
+    seats_available: SeatCount
+    city: ShortText | None = None
+    artist_name: ShortText | None = None
+    artist_bio: Bio | None = None
+
+
+class EventResponse(BaseModel):
+    # Plain types: stored rows are returned as they are, not re-validated.
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
     code: str
     name: str
     venue: str
@@ -12,12 +65,6 @@ class EventCreate(BaseModel):
     starts_at: datetime
     price: Decimal
     seats_available: int
-    city: str | None = None
-    artist_name: str | None = None
-    artist_bio: str | None = None
-
-
-class EventResponse(EventCreate):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
+    city: str | None
+    artist_name: str | None
+    artist_bio: str | None
