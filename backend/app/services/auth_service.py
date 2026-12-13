@@ -23,6 +23,7 @@ def register(db: Session, name: str, email: str, password: str, role: str = "use
 def login(db: Session, email: str, password: str) -> tuple[str, str]:
     """Returns (token, role)."""
     user = user_repository.get_by_email(db, email)
+    db.close()  # frees the connection before the slow password check
     if user is None or not verify_password(password, user.password_hash):
         raise InvalidCredentials
     return create_token(user.id), user.role
@@ -32,6 +33,9 @@ def user_from_token(db: Session, token: str | None) -> User:
     user_id = user_id_from_token(token) if token else None
     # Loaded on every request, so deleted users and role changes take effect immediately.
     user = user_repository.get_by_id(db, user_id) if user_id else None
+    # A request must not hold a connection while it waits for its next thread: enough of
+    # them empty the pool and every request stalls. close() returns it; loaded values stay.
+    db.close()
     if user is None:
         raise NotAuthenticated
     return user

@@ -22,6 +22,9 @@ def _save(db: Session, booking: Booking) -> None:
     db.flush()
     # Reload the values the database set, such as booked_at.
     db.refresh(booking)
+    # Load the event now: a lazy load after commit would take a new connection, and if that
+    # failed the client would get a 500 for a booking that was saved.
+    db.refresh(booking, ["event"])
     db.commit()
 
 
@@ -42,7 +45,9 @@ def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
 
 
 def list_for(db: Session, user_id: int) -> list[Booking]:
-    return booking_repository.for_user(db, user_id)
+    bookings = booking_repository.for_user(db, user_id)
+    db.close()  # returns the connection to the pool
+    return bookings
 
 
 def cancel(db: Session, user_id: int, booking_id: int) -> Booking:

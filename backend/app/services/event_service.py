@@ -34,7 +34,9 @@ def _require_future(starts_at: datetime) -> None:
 
 
 def list_upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
-    return event_repository.upcoming(db, search)
+    events = event_repository.upcoming(db, search)
+    db.close()  # returns the connection to the pool
+    return events
 
 
 def create(db: Session, data: EventCreate) -> Event:
