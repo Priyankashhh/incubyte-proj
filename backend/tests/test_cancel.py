@@ -32,8 +32,10 @@ def test_cancelling_returns_the_seats(client, user):
     assert response.status_code == 200
     cancelled = response.json()
     assert cancelled.pop("cancelled_at")
-    assert cancelled == {**{k: v for k, v in booking.items() if k != "cancelled_at"},
-                         "status": "cancelled"}
+    assert cancelled == {
+        **{k: v for k, v in booking.items() if k != "cancelled_at"},
+        "status": "cancelled",
+    }
     assert seats_of(client, user) == 10
 
 

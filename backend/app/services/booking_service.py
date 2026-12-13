@@ -18,6 +18,13 @@ from app.services import event_service
 MAX_TOTAL = Decimal("99999999.99")
 
 
+def _save(db: Session, booking: Booking) -> None:
+    db.flush()
+    # Reload the values the database set, such as booked_at.
+    db.refresh(booking)
+    db.commit()
+
+
 def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
     # Locked until commit, so simultaneous bookings check the seats one at a time.
     event = event_service.get_event(db, event_id, lock=True)
@@ -30,9 +37,7 @@ def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
     event.seats_available -= tickets
     booking = Booking(user_id=user_id, event=event, tickets=tickets, total_price=total_price)
     booking_repository.add(db, booking)
-    db.flush()
-    db.refresh(booking)
-    db.commit()
+    _save(db, booking)
     return booking
 
 
@@ -56,7 +61,5 @@ def cancel(db: Session, user_id: int, booking_id: int) -> Booking:
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(UTC)
     event_service.give_seats(event, booking.tickets)
-    db.flush()
-    db.refresh(booking)
-    db.commit()
+    _save(db, booking)
     return booking
