@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import Backdrop from "./components/Backdrop.jsx";
+import Footer from "./components/Footer.jsx";
 import Masthead from "./components/Masthead.jsx";
 import { CityProvider } from "./lib/CityContext.jsx";
 import AdminEvents from "./pages/AdminEvents.jsx";
@@ -18,6 +19,7 @@ function RequireLogin() {
       <main id="content">
         <Outlet />
       </main>
+      <Footer />
     </>
   );
 }

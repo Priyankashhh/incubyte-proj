@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import BookingStub from "../components/BookingStub.jsx";
 import LoadState from "../components/LoadState.jsx";
+import Policy from "../components/Policy.jsx";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function MyBookings() {
@@ -45,13 +46,20 @@ export default function MyBookings() {
         </p>
       )}
       {data?.length === 0 && (
-        <p className="glass mt-6 rounded-3xl p-8">
-          No tickets yet.{" "}
-          <Link to="/" className="font-bold text-acid underline">
-            Find an event
+        <div className="glass mx-auto mt-8 flex max-w-xl flex-col items-center gap-4 rounded-3xl p-8 text-center">
+          <svg aria-hidden="true" viewBox="0 0 96 56" className="w-32 text-amber-200" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 4h88v16a8 8 0 0 0 0 16v16H4V36a8 8 0 0 0 0-16z" />
+            <path d="M66 6v44" strokeDasharray="4 5" />
+            <path d="M16 20h36M16 30h28M16 40h18M74 18v20M80 18v20" />
+          </svg>
+          <h2 className="headline text-2xl">No passes in your wallet yet</h2>
+          <Policy />
+          <Link to="/" className="btn btn-acid">
+            Explore Events
           </Link>
-        </p>
+        </div>
       )}
+      {data?.length > 0 && <Policy className="mt-5" />}
       {confirmed.length > 0 && <section aria-label="Confirmed">{stubs(confirmed)}</section>}
       {cancelled.length > 0 && (
         <section aria-labelledby="cancelled-title" className="mt-12 border-t border-white/20 pt-6">

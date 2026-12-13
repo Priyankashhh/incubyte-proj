@@ -35,6 +35,10 @@ function MainTv({ event, onOpen }) {
     <article className="crt cursor-pointer" onClick={(click) => !click.target.closest("button") && onOpen(event)}>
       <PowerOn delay={0.1} className="min-h-[24rem]">
         <Artwork event={event} className="flex h-full min-h-[24rem] flex-col justify-between p-4 sm:p-6">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_top_right,rgb(15_8_10/0.92)_15%,rgb(15_8_10/0.45)_55%,transparent)]"
+          />
           <p className="relative self-end rounded-md bg-acid px-3 py-1 font-mono text-xs font-bold text-ink uppercase">
             Live on air
           </p>
@@ -43,7 +47,7 @@ function MainTv({ event, onOpen }) {
             <p className="mt-2 font-semibold break-words">{place(event)}</p>
             <p className="font-mono text-sm text-cream">{when(event.starts_at)}</p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-acid px-3 py-1 font-mono font-bold text-ink tabular-nums">
+              <span className="amber rounded-full border px-3 py-1 font-mono font-bold tabular-nums">
                 {money(event.price)}
               </span>
               <Availability event={event} />
@@ -96,11 +100,16 @@ function SideTv({ event, delay, className, onSelect }) {
   );
 }
 
-// Where the side TVs sit on a wide screen: left, right, then under the left one.
+// Wide screens mirror the side sets: left, right, then a second row of each.
 const SIDE_PLACES = [
   "lg:col-start-1 lg:row-start-1 lg:self-end lg:-rotate-2",
-  "lg:col-start-3 lg:row-start-1 lg:row-span-2 lg:self-center lg:rotate-2",
+  "lg:col-start-3 lg:row-start-1 lg:self-end lg:rotate-2",
   "lg:col-start-1 lg:row-start-2 lg:self-start lg:rotate-1",
+  "lg:col-start-3 lg:row-start-2 lg:self-start lg:-rotate-1",
+];
+const PAIR_PLACES = [
+  "lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center lg:-rotate-2",
+  "lg:col-start-3 lg:row-start-1 lg:row-span-2 lg:self-center lg:rotate-2",
 ];
 
 /** The next few shows on a wall of old televisions; pick a side TV to put it on air. */
@@ -109,6 +118,9 @@ export default function TvWallHero({ events, admin, onOpen }) {
   const slides = events?.slice(0, 4) ?? [];
   const main = slides.find((event) => event.id === selected) ?? slides[0];
   const sides = slides.filter((event) => event !== main);
+  // An odd number of side sets would leave one floating alone, so a set showing static mirrors it.
+  const spare = sides.length % 2 === 1;
+  const places = sides.length + spare === 2 ? PAIR_PLACES : SIDE_PLACES;
 
   return (
     <section aria-label="Next up" className="mx-auto max-w-6xl px-4 pt-6">
@@ -141,10 +153,15 @@ export default function TvWallHero({ events, admin, onOpen }) {
               key={event.id}
               event={event}
               delay={0.3 + index * 0.18}
-              className={SIDE_PLACES[index]}
+              className={places[index]}
               onSelect={() => setSelected(event.id)}
             />
           ))}
+          {spare && (
+            <div aria-hidden="true" className={`crt hidden lg:block ${places[sides.length]}`}>
+              <div className="crt-screen static-noise aspect-[4/3]" />
+            </div>
+          )}
         </div>
       )}
     </section>

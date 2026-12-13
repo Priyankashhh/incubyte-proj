@@ -7,7 +7,8 @@ import { isIn, MAX_KM, nearestCity } from "../lib/cities.js";
 
 const POPULAR = ["Mumbai", "Bengaluru", "Delhi", "Pune", "Hyderabad", "Guwahati", "Kolkata", "Chennai"];
 
-export default function NearYou({ eventCities }) {
+/** Hands `children` the locate button and the city pills, which share this state. */
+export default function NearYou({ eventCities, children }) {
   const { city, setCity } = useCity();
   const [message, setMessage] = useState("");
   const pills = useRef(null);
@@ -46,21 +47,18 @@ export default function NearYou({ eventCities }) {
     );
   }
 
-  return (
+  return children(
+    <button type="button" className="btn amber" onClick={locate}>
+      <LocateFixed aria-hidden="true" className="size-4" />
+      Use My Location
+    </button>,
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-acid" onClick={locate}>
-          <LocateFixed aria-hidden="true" className="size-4" />
-          Use My Location
-        </button>
-        <p className="text-xs text-cream">Matched on this device. Your location is never sent.</p>
-      </div>
-      <div ref={pills} role="group" aria-label="Cities" className="mt-3 flex flex-wrap gap-2">
+      <div ref={pills} role="group" aria-label="Cities" className="flex flex-wrap gap-2">
         {["", ...names].map((name) => (
           <button
             key={name || "all"}
             type="button"
-            className="chip"
+            className="chip amber"
             aria-pressed={city === name}
             onClick={() => setCity(name)}
           >
@@ -68,11 +66,12 @@ export default function NearYou({ eventCities }) {
           </button>
         ))}
       </div>
+      <p className="mt-2 text-xs text-cream">Location is matched on this device and never sent.</p>
       {message && (
         <p role="status" className="error mt-3">
           {message}
         </p>
       )}
-    </>
+    </>,
   );
 }

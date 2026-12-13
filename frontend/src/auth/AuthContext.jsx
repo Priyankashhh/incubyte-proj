@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
     const data = await api("/api/auth/login", { method: "POST", body: { email, password } });
     // Refused before it is stored, so a normal account leaves no token behind.
     if (adminOnly && data.role !== "admin") throw new Error("This account does not have admin access.");
-    const next = { token: data.access_token, role: data.role };
+    const next = { token: data.access_token, role: data.role, email };
     localStorage.setItem("session", JSON.stringify(next));
     setSession(next);
   }

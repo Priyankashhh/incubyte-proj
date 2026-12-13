@@ -79,10 +79,6 @@ export default function CollageCanvas() {
             <span key={corner} className={`absolute size-2 border border-acid bg-night ${corner}`} />
           ))}
         </div>
-        {/* Pixel arrow cursor. */}
-        <svg viewBox="0 0 8 12" shapeRendering="crispEdges" className="ml-auto w-6 translate-x-4">
-          <path fill="#fff" stroke="#121110" strokeWidth=".4" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2H5v1H4v-2H3V9H2v1H0z" />
-        </svg>
       </Layer>
     </div>
   );

@@ -6,6 +6,7 @@ import Artwork from "./Artwork.jsx";
 import Availability, { isClosed } from "./Availability.jsx";
 import BookingForm from "./BookingForm.jsx";
 import Modal from "./Modal.jsx";
+import Policy from "./Policy.jsx";
 
 export default function EventBookingModal({ event, book, onChanged, onClose }) {
   const facts = [
@@ -50,6 +51,7 @@ export default function EventBookingModal({ event, book, onChanged, onClose }) {
           </p>
         )}
         <BookingForm event={event} onChanged={onChanged} />
+        <Policy className="mt-4" />
       </div>
     </Modal>
   );

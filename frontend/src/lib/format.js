@@ -4,7 +4,12 @@ export function toLocalInput(iso) {
   return new Date(date - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-export const money = (amount) => `₹${Number(amount).toFixed(2)}`;
+const rupees = [0, 2].map(
+  (digits) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+);
+
+/** Indian grouping; paise only when there are any. */
+export const money = (amount) => `₹${rupees[Number.isInteger(Number(amount)) ? 0 : 1].format(Number(amount))}`;
 
 const dateTime = new Intl.DateTimeFormat(undefined, {
   weekday: "short",

@@ -1,6 +1,6 @@
-import { Shield } from "lucide-react";
+import { Eye, EyeOff, Shield } from "lucide-react";
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../api/client.js";
@@ -16,7 +16,8 @@ export default function Login({ register = false }) {
   const [busy, setBusy] = useState(false);
   const slow = useSlow(busy);
   const [admin, setAdmin] = useState(false);
-  const navigate = useNavigate();
+  const [reveal, setReveal] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   if (session) return <Navigate to={admin ? "/admin" : "/"} replace />;
 
@@ -58,19 +59,50 @@ export default function Login({ register = false }) {
         )}
         <label className="field-label">
           Email
-          <input className="field" type="email" name="email" autoComplete="email" spellCheck="false" required />
+          <input className="field" type="email" name="email" placeholder="alice@example.com" autoComplete="email" spellCheck="false" required />
         </label>
-        <label className="field-label">
-          Password
-          <input
-            className="field"
-            type="password"
-            name="password"
-            autoComplete={register ? "new-password" : "current-password"}
-            minLength={register ? 8 : undefined}
-            required
-          />
-        </label>
+        <div>
+          <label htmlFor="password" className="field-label">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              className="field pr-12"
+              type={reveal ? "text" : "password"}
+              name="password"
+              placeholder={register ? "At least 8 characters" : "Your password"}
+              autoComplete={register ? "new-password" : "current-password"}
+              minLength={register ? 8 : undefined}
+              required
+            />
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-cream"
+              aria-label={reveal ? "Hide password" : "Show password"}
+              onClick={() => setReveal(!reveal)}
+            >
+              {reveal ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+            </button>
+          </div>
+          {!register && (
+            <>
+              <button
+                type="button"
+                className="mt-1 min-h-9 text-sm text-cream underline"
+                aria-expanded={forgot}
+                onClick={() => setForgot(!forgot)}
+              >
+                Forgot password?
+              </button>
+              {forgot && (
+                <p role="status" className="text-sm text-amber-200">
+                  Password reset is not available yet. Ask whoever runs this box office to help.
+                </p>
+              )}
+            </>
+          )}
+        </div>
         {slow && <Waking />}
         {error && (
           <p role="alert" className="error">
@@ -81,22 +113,14 @@ export default function Login({ register = false }) {
           {busy ? "Please wait…" : action}
         </button>
       </form>
-      {!register &&
-        (admin ? (
-          <button type="button" className="mt-4 text-sm font-bold underline" onClick={() => switchMode(false)}>
-            Back to standard sign in
+      {!register && (
+        <p className="mt-4 text-center">
+          <button type="button" className="min-h-9 text-sm text-cream underline" onClick={() => switchMode(!admin)}>
+            {!admin && <Shield aria-hidden="true" className="mr-1 inline size-4" />}
+            {admin ? "Back to standard sign in" : "Admin Login"}
           </button>
-        ) : (
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <button type="button" className="btn" onClick={() => switchMode(true)}>
-              <Shield aria-hidden="true" className="size-4" />
-              Admin Login
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("/register")}>
-              Register
-            </button>
-          </div>
-        ))}
+        </p>
+      )}
     </AuthSlip>
   );
 }

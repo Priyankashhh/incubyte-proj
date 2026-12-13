@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import CategoryStrip from "../components/CategoryStrip.jsx";
 import EventBookingModal from "../components/EventBookingModal.jsx";
 import EventGrid from "../components/EventGrid.jsx";
+import Faq from "../components/Faq.jsx";
 import LoadState from "../components/LoadState.jsx";
 import NearYou from "../components/NearYou.jsx";
 import SearchSection from "../components/SearchSection.jsx";
@@ -64,11 +65,15 @@ export default function Events() {
       <TvWallHero events={events} admin={role === "admin"} onOpen={open} />
       <CategoryStrip selected={category} onSelect={setCategory} />
       <div ref={dock}>
-        <SearchSection onSearch={search} onClear={clear}>
-          <NearYou eventCities={eventCities} />
-        </SearchSection>
+        <NearYou eventCities={eventCities}>
+          {(locate, cities) => (
+            <SearchSection locate={locate} onSearch={search} onClear={clear}>
+              {cities}
+            </SearchSection>
+          )}
+        </NearYou>
       </div>
-      <section aria-label="Upcoming events" className="mx-auto max-w-6xl px-4 pt-10 pb-16">
+      <section aria-label="Upcoming events" className="mx-auto max-w-6xl px-4 pt-8 pb-16">
         <h2 className="headline text-2xl sm:text-3xl">Trending and upcoming</h2>
         {path && results.slow && <Waking />}
         {path && results.error && (
@@ -81,7 +86,7 @@ export default function Events() {
           <div className="glass mt-6 flex flex-col items-start gap-4 rounded-3xl p-8">
             <p className="text-lg">{empty}</p>
             {(path || city) && (
-              <button type="button" className="btn btn-acid" onClick={() => dock.current.querySelector("form").reset()}>
+              <button type="button" className="btn" onClick={() => dock.current.querySelector("form").reset()}>
                 Clear filters
               </button>
             )}
@@ -90,6 +95,7 @@ export default function Events() {
         <EventGrid events={visible ?? []} onOpen={open} />
       </section>
       <Spotlight events={events ?? []} onOpen={open} />
+      <Faq />
       {selected && (
         <EventBookingModal
           // The reloaded copy, or the last one seen if the event has left the list.

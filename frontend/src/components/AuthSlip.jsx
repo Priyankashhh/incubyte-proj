@@ -14,7 +14,7 @@ export default function AuthSlip({ current, children }) {
   return (
     <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-4 py-6 lg:grid-cols-[1.1fr_1fr]">
       <CollageCanvas />
-      <div className="glass mx-auto w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <div className="auth-card mx-auto w-full max-w-md rounded-3xl p-6 sm:p-8">
         <p className="font-mono text-sm font-bold text-acid" translate="no">
           ADMIT ONE
         </p>
