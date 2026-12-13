@@ -24,7 +24,20 @@ export default function MyBookings() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="display text-6xl">My bookings</h1>
+      <h1 className="headline text-4xl sm:text-5xl">My bookings</h1>
+      {data && (
+        <dl className="mt-5 flex flex-wrap gap-3">
+          {[
+            ["Confirmed passes", confirmed.length],
+            ["Cancelled", cancelled.length],
+          ].map(([label, count]) => (
+            <div key={label} className="glass min-w-40 rounded-2xl px-5 py-3">
+              <dt className="text-sm font-semibold text-cream">{label}</dt>
+              <dd className="font-mono text-3xl font-bold text-acid tabular-nums">{count}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <LoadState load={load} />
       {actionError && (
         <p role="alert" className="error mt-6">
@@ -32,17 +45,17 @@ export default function MyBookings() {
         </p>
       )}
       {data?.length === 0 && (
-        <p className="mt-6 border-2 border-dashed border-ink/40 p-6">
+        <p className="glass mt-6 rounded-3xl p-8">
           No tickets yet.{" "}
-          <Link to="/" className="font-bold underline">
+          <Link to="/" className="font-bold text-acid underline">
             Find an event
           </Link>
         </p>
       )}
       {confirmed.length > 0 && <section aria-label="Confirmed">{stubs(confirmed)}</section>}
       {cancelled.length > 0 && (
-        <section aria-labelledby="cancelled-title" className="mt-12 border-t-2 border-ink pt-6">
-          <h2 id="cancelled-title" className="display text-3xl">
+        <section aria-labelledby="cancelled-title" className="mt-12 border-t border-white/20 pt-6">
+          <h2 id="cancelled-title" className="headline text-2xl">
             Cancelled bookings
           </h2>
           {stubs(cancelled)}

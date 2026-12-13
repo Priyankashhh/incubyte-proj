@@ -25,10 +25,10 @@ export default function BookingStub({ booking, onChanged, onError }) {
   }
 
   return (
-    <article className={`lift ${cancelled ? "opacity-75 grayscale-[60%]" : ""}`}>
-      <div className="paper ticket flex flex-col bg-paper sm:flex-row">
+    <article className={`lift ${cancelled ? "opacity-70 saturate-50" : ""}`}>
+      <div className="paper ticket flex flex-col rounded-2xl sm:flex-row">
         <div className="min-w-0 flex-1 py-5 pr-4 pl-6">
-          <h3 className="display text-3xl break-words">{event.name}</h3>
+          <h3 className="poster text-3xl break-words">{event.name}</h3>
           <p className="mt-2 break-words">{event.venue}</p>
           <p className="font-mono text-sm">{when(event.starts_at)}</p>
           <p className="mt-3 flex flex-wrap items-center gap-3 font-mono">
@@ -51,12 +51,12 @@ export default function BookingStub({ booking, onChanged, onError }) {
           {!cancelled && !hasStarted(event.starts_at) && (
             <button
               type="button"
-              className="btn btn-line text-base"
+              className="btn border-ink bg-ink hover:text-acid"
               aria-label={`Cancel booking ${ref}`}
               disabled={busy}
               onClick={cancel}
             >
-              {busy ? "Cancelling…" : "Cancel"}
+              {busy ? "Cancelling…" : "Cancel Booking"}
             </button>
           )}
         </div>
