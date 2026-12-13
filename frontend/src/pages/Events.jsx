@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import CategoryStrip from "../components/CategoryStrip.jsx";
-import EventDetails from "../components/EventDetails.jsx";
+import EventBookingModal from "../components/EventBookingModal.jsx";
 import EventGrid from "../components/EventGrid.jsx";
 import Hero from "../components/Hero.jsx";
 import LoadState from "../components/LoadState.jsx";
@@ -98,7 +98,7 @@ export default function Events() {
       </section>
       <Spotlight events={events ?? []} onOpen={open} />
       {selected && (
-        <EventDetails
+        <EventBookingModal
           // The reloaded copy, or the last one seen if the event has left the list.
           event={events?.find((event) => event.id === selected.event.id) ?? selected.event}
           book={selected.book}
