@@ -1,5 +1,9 @@
 import { cleanup } from "@testing-library/react";
+import { MotionGlobalConfig } from "framer-motion";
 import { afterEach, vi } from "vitest";
+
+// jsdom draws nothing, so animations jump straight to their end.
+MotionGlobalConfig.skipAnimations = true;
 
 // jsdom has no modal dialogs. Like a browser, opening one moves focus to its first control.
 HTMLDialogElement.prototype.showModal = function () {

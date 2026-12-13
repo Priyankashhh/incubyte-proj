@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
@@ -26,7 +27,8 @@ function RequireAdmin() {
 
 export default function App() {
   return (
-    <AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
       <Routes>
         <Route path="/login" element={<Login key="login" />} />
         <Route path="/register" element={<Login key="register" register />} />
@@ -39,6 +41,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-    </AuthProvider>
+      </AuthProvider>
+    </MotionConfig>
   );
 }

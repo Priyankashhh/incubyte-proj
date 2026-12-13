@@ -1,20 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-crimson: #d41919;
-  --color-oxblood: #8e1116;
+  --color-night: #180408;
+  --color-wine: #2b0710;
+  --color-glow: #7a122b;
+  --color-acid: #ffe033;
+  --color-cream: #e9dfd3;
   --color-paper: #f4efe6;
   --color-newsprint: #efe9dc;
   --color-ink: #121110;
-  --color-line: rgb(18 17 16 / 0.16);
-  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --color-stamp: #b91c1c;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-poster: "Anton", Impact, "Arial Narrow", sans-serif;
   --font-mono: "Space Mono", ui-monospace, "Courier New", monospace;
-  --font-sans: "DM Sans", system-ui, sans-serif;
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
+  /* The canvas is on <html> and fixed, so no page can show a gap below its content. */
+  html {
+    background-color: var(--color-night);
+    background-image:
+      radial-gradient(70rem 40rem at 85% -5%, rgb(122 18 43 / 0.75), transparent 60%),
+      radial-gradient(60rem 45rem at -10% 55%, rgb(92 14 34 / 0.85), transparent 65%),
+      linear-gradient(180deg, var(--color-wine), var(--color-night));
+    background-attachment: fixed;
+  }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply min-h-screen font-sans text-white antialiased;
   }
   h1,
   h2,
@@ -27,92 +42,96 @@
     cursor: pointer;
     touch-action: manipulation;
   }
+  option {
+    background: var(--color-wine);
+    color: #fff;
+  }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-acid);
     outline-offset: 2px;
-  }
-  .on-red :focus-visible {
-    outline-color: var(--color-paper);
-  }
-  .on-red .paper :focus-visible {
-    outline-color: var(--color-ink);
   }
 }
 
 @layer components {
-  .display {
-    @apply font-display uppercase;
+  .glass {
+    @apply border border-white/15 bg-white/10 backdrop-blur-xl;
+  }
+  .headline {
+    @apply font-extrabold tracking-tight;
+  }
+  .poster {
+    @apply font-poster uppercase;
     line-height: 0.95;
   }
+
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center border-2 border-ink bg-ink px-5 py-2 font-display text-lg tracking-wide text-paper uppercase transition-colors;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2 text-sm font-bold text-white transition-colors;
   }
   .btn:hover:not(:disabled) {
-    @apply border-oxblood bg-oxblood;
+    @apply bg-white/20;
   }
   .btn:disabled {
     @apply cursor-not-allowed opacity-45;
   }
-  .btn-red {
-    @apply border-crimson bg-crimson;
+  .btn-acid {
+    @apply border-acid bg-acid text-ink;
   }
-  .btn-line {
-    @apply bg-transparent text-ink;
-  }
-  .btn-line:hover:not(:disabled) {
-    @apply text-paper;
-  }
-  .field {
-    @apply mt-1 block min-h-11 w-full border-2 border-ink bg-white/60 px-3 py-2 text-base text-ink;
-  }
-  .field-label {
-    @apply block text-sm font-medium;
-  }
-  /* Inverted black metadata label. */
-  .tag {
-    @apply inline-block bg-ink px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-paper uppercase;
-  }
-  .error {
-    @apply border-l-4 border-crimson bg-crimson/10 px-3 py-2 text-sm font-medium break-words text-oxblood;
+  .btn-acid:hover:not(:disabled) {
+    @apply bg-white;
   }
 
-  /* Ticket with punched scallops down both short edges. */
+  .field {
+    @apply mt-1 block min-h-11 w-full rounded-xl border border-white/20 bg-night/60 px-3 py-2 text-base font-normal text-white placeholder:text-cream/60;
+  }
+  .field-label {
+    @apply block text-sm font-semibold text-cream;
+  }
+
+  .chip {
+    @apply inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 text-sm font-semibold text-cream transition-colors hover:bg-white/15;
+  }
+  .chip[aria-pressed="true"] {
+    @apply border-acid bg-acid text-ink;
+  }
+  /* Black or yellow metadata label. */
+  .tag {
+    @apply inline-block rounded-sm bg-ink px-2 py-0.5 font-mono text-xs font-bold text-acid uppercase;
+  }
+  .error {
+    @apply rounded-xl border border-[#ff8f8f]/60 bg-[#ff8f8f]/15 px-3 py-2 text-sm font-semibold break-words text-[#ffd9d9];
+  }
+
+  /* Printed matter: aged paper with ink, on top of the dark canvas. */
+  .paper {
+    @apply bg-paper text-ink;
+    color-scheme: light;
+  }
+  .paper :focus-visible {
+    outline-color: var(--color-ink);
+  }
   .ticket {
     --r: 7px;
     mask:
       radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% calc(var(--r) * 3) repeat-y,
       radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% calc(var(--r) * 3) repeat-y;
   }
-  /* The mask would clip a box-shadow, so the shadow sits on the wrapper. */
+  /* A mask clips box-shadow, so the shadow sits on the wrapper. */
   .lift {
-    filter: drop-shadow(0 10px 14px rgb(18 17 16 / 0.28));
+    filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.5));
   }
   .tear {
-    @apply border-t-2 border-dashed border-ink/40 sm:border-t-0 sm:border-l-2;
+    @apply border-t-2 border-dashed border-ink/35 sm:border-t-0 sm:border-l-2;
   }
-  /* Torn, saw-toothed bottom edge of a printed slip. */
   .serrated {
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
   }
   .postage {
-    padding: 16px;
+    padding: 14px;
     mask:
-      linear-gradient(#000 0 0) 50% / calc(100% - 16px) calc(100% - 16px) no-repeat,
-      radial-gradient(circle, #0000 5px, #000 5.5px) -8px -8px / 16px 16px round;
+      linear-gradient(#000 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat,
+      radial-gradient(circle, #0000 4.5px, #000 5px) -7px -7px / 14px 14px round;
   }
   .stamp {
-    @apply inline-block -rotate-12 border-4 border-double border-crimson bg-paper/90 px-3 py-1 font-display text-2xl tracking-widest text-crimson uppercase;
-  }
-}
-
-/* The one piece of motion: the slip prints out of the dispenser. */
-@media (prefers-reduced-motion: no-preference) {
-  .print {
-    animation: print 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-}
-@keyframes print {
-  from {
-    transform: translateY(-100%);
+    @apply inline-block -rotate-12 border-4 border-double border-stamp bg-paper px-3 py-1 font-poster text-2xl tracking-widest text-stamp uppercase;
   }
 }
