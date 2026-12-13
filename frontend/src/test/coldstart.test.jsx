@@ -27,7 +27,7 @@ test("S5-12 covers a slow log-in, the first request a visitor makes", async () =
 
   await user.type(screen.getByLabelText("Email"), "ana@example.com");
   await user.type(screen.getByLabelText("Password"), "password123");
-  await user.click(screen.getByRole("button", { name: "Log in" }));
+  await user.click(screen.getByRole("button", { name: "Let's Go" }));
 
   expect(await screen.findByText(WAKING, {}, slowly)).toBeTruthy();
 });
