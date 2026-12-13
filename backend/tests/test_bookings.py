@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 
 from app.database import SessionLocal
 from app.models import Booking
-from tests.helpers import auth_headers, event_body, insert_event
+from tests.helpers import auth_headers, days_from_now, event_body, insert_event
 
 
 @pytest.fixture
@@ -82,3 +82,20 @@ def test_the_last_seats_can_be_booked(client, user):
 
     assert book(client, user, event_id, 3).status_code == 201
     assert seats_of(client, user) == 0
+
+
+@pytest.mark.parametrize(
+    "event_id, status", [(999999, 404), (99999999999999999999, 422)], ids=["unknown", "huge"]
+)
+def test_booking_a_missing_event_is_refused(client, user, event_id, status):
+    assert book(client, user, event_id).status_code == status
+
+
+def test_a_started_event_cannot_be_booked(client, user):
+    event_id = insert_event(starts_at=days_from_now(-1))
+
+    response = book(client, user, event_id)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Event has already started"}
+    assert count_bookings() == 0
