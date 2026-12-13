@@ -1,6 +1,6 @@
 import pytest
 
-from tests.helpers import auth_headers, insert_event
+from tests.helpers import auth_headers, days_from_now, insert_booking, insert_event
 
 
 @pytest.fixture
@@ -59,3 +59,26 @@ def test_only_the_owner_can_cancel_a_booking(client, user, role):
 )
 def test_cancelling_a_missing_booking_is_refused(client, user, booking_id, status):
     assert cancel(client, user, booking_id).status_code == status
+
+
+def test_a_booking_cannot_be_cancelled_twice(client, user):
+    event_id = insert_event(seats_available=10)
+    booking = book(client, user, event_id, 3)
+    cancel(client, user, booking["id"])
+
+    response = cancel(client, user, booking["id"])
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Booking is already cancelled"}
+    assert seats_of(client, user) == 10
+
+
+def test_a_booking_cannot_be_cancelled_once_the_event_has_started(client, user):
+    event_id = insert_event(starts_at=days_from_now(-1))
+    insert_booking(event_id)
+    booking_id = client.get("/api/bookings/me", headers=user).json()[0]["id"]
+
+    response = cancel(client, user, booking_id)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Event has already started"}
