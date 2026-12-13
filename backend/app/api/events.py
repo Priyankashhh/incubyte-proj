@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, require_admin
 from app.database import get_db
-from app.models import Event
+from app.models import Booking, Event, User
+from app.schemas.bookings import BookingResponse, BookRequest
 from app.schemas.events import (
     AddSeatsRequest,
     EventCreate,
@@ -13,7 +14,7 @@ from app.schemas.events import (
     EventSearch,
     EventUpdate,
 )
-from app.services import event_service
+from app.services import booking_service, event_service
 
 # The database id is a 32-bit integer; anything larger would crash the query.
 EventId = Annotated[int, Path(ge=1, le=2**31 - 1)]
@@ -59,3 +60,15 @@ def add_seats(
     event_id: EventId, body: AddSeatsRequest, db: Annotated[Session, Depends(get_db)]
 ) -> Event:
     return event_service.add_seats(db, event_id, body.seats)
+
+
+@router.post(
+    "/{event_id}/book", status_code=status.HTTP_201_CREATED, response_model=BookingResponse
+)
+def book_tickets(
+    event_id: EventId,
+    body: BookRequest,
+    user: Annotated[User, Depends(current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Booking:
+    return booking_service.book(db, user.id, event_id, body.tickets)
