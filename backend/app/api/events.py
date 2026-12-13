@@ -54,7 +54,7 @@ def delete_event(event_id: EventId, db: Annotated[Session, Depends(get_db)]) -> 
     event_service.delete(db, event_id)
 
 
-@router.post("/{event_id}/add-seats", response_model=EventResponse)
+@router.post("/{event_id}/add-seats", response_model=EventResponse, dependencies=admin_only)
 def add_seats(
     event_id: EventId, body: AddSeatsRequest, db: Annotated[Session, Depends(get_db)]
 ) -> Event:
