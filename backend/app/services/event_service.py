@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.errors import DuplicateEventCode, EventInPast
 from app.models import Event
 from app.repositories import event_repository
-from app.schemas.events import EventCreate, EventSearch
+from app.schemas.events import EventCreate, EventSearch, EventUpdate
 
 
 def _commit(db: Session) -> None:
@@ -32,5 +32,14 @@ def create(db: Session, data: EventCreate) -> Event:
     event_repository.add(db, event)
     _commit(db)
     # Reload so the response shows stored values, e.g. a price of 499 as 499.00.
+    db.refresh(event)
+    return event
+
+
+def update(db: Session, event_id: int, data: EventUpdate) -> Event:
+    event = event_repository.get_by_id(db, event_id)
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(event, field, value)
+    db.commit()
     db.refresh(event)
     return event

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user, require_admin
 from app.database import get_db
 from app.models import Event
-from app.schemas.events import EventCreate, EventResponse, EventSearch
+from app.schemas.events import EventCreate, EventResponse, EventSearch, EventUpdate
 from app.services import event_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -33,3 +33,10 @@ def search_events(
 )
 def create_event(body: EventCreate, db: Annotated[Session, Depends(get_db)]) -> Event:
     return event_service.create(db, body)
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: int, body: EventUpdate, db: Annotated[Session, Depends(get_db)]
+) -> Event:
+    return event_service.update(db, event_id, body)

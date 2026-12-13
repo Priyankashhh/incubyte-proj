@@ -54,6 +54,19 @@ class EventCreate(BaseModel):
     artist_bio: Bio | None = None
 
 
+class EventUpdate(BaseModel):
+    # Defaults are not validated: a field may be left out, but a required one cannot be null.
+    code: Code = None
+    name: Title = None
+    venue: Title = None
+    category: Category = None
+    starts_at: StartsAt = None
+    price: Price = None
+    city: ShortText | None = None
+    artist_name: ShortText | None = None
+    artist_bio: Bio | None = None
+
+
 class EventSearch(BaseModel):
     name: Title | None = None
     venue: Title | None = None

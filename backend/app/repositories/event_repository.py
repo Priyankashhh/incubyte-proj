@@ -11,6 +11,10 @@ def add(db: Session, event: Event) -> None:
     db.add(event)
 
 
+def get_by_id(db: Session, event_id: int) -> Event | None:
+    return db.get(Event, event_id)
+
+
 def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
     search = search or EventSearch()
     conditions = []
