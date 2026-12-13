@@ -121,3 +121,10 @@ def test_an_admin_updates_only_the_fields_sent(client, admin):
 
     assert response.status_code == 200
     assert response.json() == {**event, "name": "Rock Day", "price": "250.00", "city": None}
+
+
+@pytest.mark.parametrize(
+    "event_id, status", [(999, 404), (99999999999999999999, 422)], ids=["unknown", "huge"]
+)
+def test_updating_a_missing_event_is_refused(client, admin, event_id, status):
+    assert update(client, admin, event_id, name="Rock Day").status_code == status
