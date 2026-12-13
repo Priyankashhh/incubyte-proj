@@ -179,3 +179,15 @@ def test_an_event_cannot_be_moved_into_the_past(client, admin):
 
     assert response.status_code == 400
     assert response.json() == {"detail": "Event start time must be in the future"}
+
+
+def delete(client, headers, event_id):
+    return client.delete(f"/api/events/{event_id}", headers=headers)
+
+
+def test_an_admin_deletes_an_event(client, admin):
+    event = create(client, admin).json()
+
+    assert delete(client, admin, event["id"]).status_code == 204
+    assert client.get("/api/events", headers=admin).json() == []
+    assert delete(client, admin, event["id"]).status_code == 404
