@@ -114,16 +114,6 @@ test("S5-10 summarises upcoming events, seats available and sold-out shows", asy
   expect(value("Sold-out events")).toBe("1");
 });
 
-test("S5-10 opens the create modal when arriving from Create first event", async () => {
-  mockApi({ "GET /api/events": [] });
-  const user = userEvent.setup();
-  renderApp("/", { role: "admin" });
-
-  await user.click(await screen.findByRole("link", { name: "Create first event" }));
-
-  expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Create event" })).toBeTruthy();
-});
-
 test("S5-11 shows the server message for a duplicate event code and keeps the form", async () => {
   const { user } = await openAdmin({ "POST /api/events": [409, { detail: "Event code is already in use" }] });
 

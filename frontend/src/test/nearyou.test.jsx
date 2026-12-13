@@ -30,7 +30,8 @@ async function openNearYou() {
 
 const locate = (user, near) => user.click(near.getByRole("button", { name: "Use My Location" }));
 const names = (grid) => grid.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-const picker = (near) => near.getByLabelText("Your city");
+const pill = (near, name) => near.getByRole("button", { name, pressed: true });
+const choose = (user, near, name) => user.click(near.getByRole("button", { name }));
 
 test("S5-04 matches the location to the nearest listed city without sending it anywhere", async () => {
   locationGives(12.93, 77.61); // in Bengaluru
@@ -38,7 +39,7 @@ test("S5-04 matches the location to the nearest listed city without sending it a
 
   await locate(user, near);
 
-  expect(picker(near).value).toBe("Bengaluru");
+  expect(pill(near, "Bengaluru")).toBeTruthy();
   await expect.poll(() => names(grid)).toEqual(["Event 2"]);
   expect(calls.every((call) => !`${call.path}${call.search}`.includes("12.9"))).toBe(true);
 });
@@ -50,8 +51,8 @@ test("S5-04 falls back to the city picker when location is denied", async () => 
   await locate(user, near);
 
   expect(near.getByRole("status").textContent).toContain("Pick your city");
-  expect(document.activeElement).toBe(picker(near));
-  await user.selectOptions(picker(near), "Pune");
+  expect(document.activeElement).toBe(near.getByRole("button", { name: "All cities" }));
+  await choose(user, near, "Pune");
   await expect.poll(() => names(grid)).toEqual(["Event 1"]);
 });
 
@@ -64,16 +65,21 @@ test("S5-04 falls back when location is unsupported or far from every listed cit
   await locate(user, near);
   expect(near.getByRole("status").textContent).toContain("no listed city within 100 km");
 
-  await user.selectOptions(picker(near), "Tokyo");
+  locationGives(35.68, 139.69); // Tokyo, which has no events
+  await locate(user, near);
   expect(grid.getByText("No upcoming events in Tokyo yet.")).toBeTruthy();
 });
 
-test("S5-04 the city pill in the nav jumps to the picker and shows the choice", async () => {
-  const { user, near } = await openNearYou();
+test("S5-04 the nav city pill and the dock pills stay in step", async () => {
+  const { user, near, grid } = await openNearYou();
+  expect(pill(near, "All cities")).toBeTruthy();
 
-  await user.click(screen.getByRole("button", { name: "Choose city" }));
-  expect(document.activeElement).toBe(picker(near));
-  await user.selectOptions(picker(near), "Pune");
-
+  await user.click(screen.getByRole("button", { name: "City: All cities" }));
+  expect(document.activeElement).toBe(pill(near, "All cities"));
+  await choose(user, near, "Pune");
   expect(screen.getByRole("button", { name: "City: Pune" })).toBeTruthy();
+  await choose(user, near, "All cities");
+
+  expect(screen.getByRole("button", { name: "City: All cities" })).toBeTruthy();
+  expect(names(grid)).toHaveLength(3);
 });

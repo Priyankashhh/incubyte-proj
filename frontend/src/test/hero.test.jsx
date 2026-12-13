@@ -4,65 +4,80 @@ import { expect, test } from "vitest";
 
 import { anEvent, mockApi, renderApp } from "./helpers.jsx";
 
-async function heroCards(events) {
+async function openWall(events, role = "user") {
   mockApi({ "GET /api/events": events });
-  renderApp("/", { role: "user" });
-  const hero = await screen.findByRole("region", { name: "Next up" });
-  await within(hero).findAllByRole("article");
-  return within(hero).getAllByRole("article");
+  const user = userEvent.setup();
+  renderApp("/", { role });
+  const wall = within(await screen.findByRole("region", { name: "Next up" }));
+  if (events.length) await wall.findByRole("article");
+  return { user, wall };
 }
 
-test("S5-03 shows ticket cards for the next four upcoming events", async () => {
+const flanks = (wall) => wall.queryAllByRole("button", { name: /on the main screen$/ });
+const onScreen = (wall) => within(wall.getByRole("article"));
+
+test("S5-03 puts the next event on the main TV and up to three beside it", async () => {
   const events = [1, 2, 3, 4, 5].map((id) => anEvent({ id }));
   events[0] = anEvent({ id: 1, name: "Monsoon Jazz", venue: "Blue Frog", price: "750" });
 
-  const cards = await heroCards(events);
+  const { wall } = await openWall(events);
 
-  expect(cards).toHaveLength(4);
-  const first = within(cards[0]);
-  expect(first.getByRole("heading", { name: "Monsoon Jazz" })).toBeTruthy();
-  for (const text of ["EV-1", "Blue Frog, Pune", "₹750.00", "10 seats left"]) {
-    expect(first.getByText(text)).toBeTruthy();
+  const main = onScreen(wall);
+  expect(main.getByRole("heading", { name: "Monsoon Jazz" })).toBeTruthy();
+  for (const text of ["Live on air", "Blue Frog, Pune", "₹750.00", "10 seats left"]) {
+    expect(main.getByText(text)).toBeTruthy();
   }
-  expect(first.getByRole("button", { name: "Book Now: Monsoon Jazz" }).disabled).toBe(false);
-  expect(first.getByRole("button", { name: "See more about Monsoon Jazz" })).toBeTruthy();
+  expect(main.getByRole("button", { name: "Book Now: Monsoon Jazz" }).disabled).toBe(false);
+  expect(main.getByRole("button", { name: "See more about Monsoon Jazz" })).toBeTruthy();
+  expect(flanks(wall)).toHaveLength(3);
 });
 
-test("S5-03 shows only the events that exist", async () => {
-  expect(await heroCards([anEvent()])).toHaveLength(1);
+test("S5-03 shows only the TVs it has events for", async () => {
+  const { wall } = await openWall([anEvent()]);
+
+  expect(flanks(wall)).toHaveLength(0);
 });
 
-test("S5-03 stamps sold-out and started events and disables Book", async () => {
+test("S5-03 swaps a side TV onto the main screen", async () => {
+  const { user, wall } = await openWall([anEvent({ id: 1 }), anEvent({ id: 2 })]);
+
+  await user.click(wall.getByRole("button", { name: "Put Event 2 on the main screen" }));
+
+  expect(onScreen(wall).getByRole("heading", { name: "Event 2" })).toBeTruthy();
+  expect(wall.getByRole("button", { name: "Put Event 1 on the main screen" })).toBeTruthy();
+});
+
+test("S5-03 stamps sold-out and started events and disables Book Now", async () => {
   const started = new Date(Date.now() - 1000).toISOString();
-
-  const [soldOut, gone] = await heroCards([
+  const { user, wall } = await openWall([
     anEvent({ id: 1, seats_available: 0 }),
     anEvent({ id: 2, starts_at: started }),
   ]);
+  const book = (name) => onScreen(wall).getByRole("button", { name: `Book Now: ${name}` });
 
-  expect(within(soldOut).getByText("Sold out")).toBeTruthy();
-  expect(within(soldOut).getByRole("button", { name: "Book Now: Event 1" }).disabled).toBe(true);
-  expect(within(gone).getByText("Started")).toBeTruthy();
-  expect(within(gone).getByRole("button", { name: "Book Now: Event 2" }).disabled).toBe(true);
+  expect(onScreen(wall).getByText("Sold out")).toBeTruthy();
+  expect(book("Event 1").disabled).toBe(true);
+  await user.click(wall.getByRole("button", { name: "Put Event 2 on the main screen" }));
+  expect(onScreen(wall).getByText("Started")).toBeTruthy();
+  expect(book("Event 2").disabled).toBe(true);
 });
 
 test("S5-03 says 1 seat, not 1 seats, for the last one", async () => {
-  const [card] = await heroCards([anEvent({ seats_available: 1 })]);
+  const { wall } = await openWall([anEvent({ seats_available: 1 })]);
 
-  expect(within(card).getByText("1 seat left")).toBeTruthy();
+  expect(onScreen(wall).getByText("1 seat left")).toBeTruthy();
 });
 
-test("S5-03 moves through the spotlight with arrows and indicator pills", async () => {
-  await heroCards([1, 2, 3].map((id) => anEvent({ id })));
-  const user = userEvent.setup();
-  const current = () => screen.getByRole("button", { current: true }).getAttribute("aria-label");
+test("S5-03 shows a standby screen and a single empty state when there are no events", async () => {
+  const { wall } = await openWall([]);
 
-  expect(current()).toBe("Show spotlight 1");
-  await user.click(screen.getByRole("button", { name: "Next spotlight" }));
-  expect(current()).toBe("Show spotlight 2");
-  await user.click(screen.getByRole("button", { name: "Show spotlight 3" }));
-  await user.click(screen.getByRole("button", { name: "Next spotlight" }));
-  expect(current()).toBe("Show spotlight 1");
-  await user.click(screen.getByRole("button", { name: "Previous spotlight" }));
-  expect(current()).toBe("Show spotlight 3");
+  expect(await wall.findByText("No upcoming events yet. New shows are announced here first.")).toBeTruthy();
+  expect(screen.getAllByText(/No upcoming events/)).toHaveLength(1);
+  expect(wall.queryByRole("link", { name: "Open Admin Dashboard" })).toBeNull();
+});
+
+test("S5-03 offers an admin the dashboard from the standby screen", async () => {
+  const { wall } = await openWall([], "admin");
+
+  expect((await wall.findByRole("link", { name: "Open Admin Dashboard" })).getAttribute("href")).toBe("/admin");
 });

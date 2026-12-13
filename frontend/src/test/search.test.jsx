@@ -87,8 +87,3 @@ test("S5-05 offers to clear the filters when nothing matches", async () => {
   expect(dock.getByLabelText("Search events").value).toBe("");
 });
 
-test("S5-05 invites an admin to create the first event when there are none", async () => {
-  const { grid } = await openPage({ "GET /api/events": [] }, "admin");
-
-  expect((await grid.findByRole("link", { name: "Create first event" })).getAttribute("href")).toBe("/admin");
-});
