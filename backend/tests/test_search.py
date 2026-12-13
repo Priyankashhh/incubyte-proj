@@ -65,3 +65,19 @@ def test_the_date_range_covers_whole_days(client, user):
     assert search(client, user, date_from="2099-03-02", date_to="2099-03-02") == ["DAY2"]
     # The last representable day must not overflow.
     assert search(client, user, date_to="9999-12-31") == ["DAY1", "DAY2", "DAY3"]
+
+
+def test_the_price_range_includes_both_ends(client, user):
+    insert_event(code="CHEAP", price="100.00")
+    insert_event(code="MID", price="499.99")
+    insert_event(code="DEAR", price="900.00")
+
+    assert sorted(search(client, user, min_price="499.99")) == ["DEAR", "MID"]
+    assert sorted(search(client, user, max_price="499.99")) == ["CHEAP", "MID"]
+    assert search(client, user, min_price="100.01", max_price="899.99") == ["MID"]
+
+
+def test_a_negative_price_filter_is_a_422(client, user):
+    response = client.get("/api/events/search", params={"min_price": "-1"}, headers=user)
+
+    assert response.status_code == 422
