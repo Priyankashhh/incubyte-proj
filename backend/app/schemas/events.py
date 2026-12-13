@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -58,6 +58,8 @@ class EventSearch(BaseModel):
     venue: str | None = None
     city: str | None = None
     category: Category | None = None
+    date_from: date | None = None
+    date_to: date | None = None
 
 
 class EventResponse(BaseModel):

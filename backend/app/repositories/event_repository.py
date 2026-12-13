@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, time
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -23,6 +25,11 @@ def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
             conditions.append(column.icontains(text, autoescape=True))
     if search.category:
         conditions.append(Event.category == search.category)
+    # Whole days in UTC, both ends included.
+    if search.date_from:
+        conditions.append(Event.starts_at >= datetime.combine(search.date_from, time.min, UTC))
+    if search.date_to:
+        conditions.append(Event.starts_at <= datetime.combine(search.date_to, time.max, UTC))
     query = (
         select(Event)
         .where(Event.starts_at > func.now(), *conditions)
