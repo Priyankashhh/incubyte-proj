@@ -40,3 +40,10 @@ def test_register_rejects_an_email_that_is_already_taken(client):
 
     assert response.status_code == 409
     assert response.json() == {"detail": "Email is already registered"}
+
+
+def test_register_treats_email_case_and_spaces_as_the_same_address(client):
+    first = register(client, email="  User@Mail.com ")
+
+    assert first.json()["email"] == "user@mail.com"
+    assert register(client, email="user@mail.com").status_code == 409
