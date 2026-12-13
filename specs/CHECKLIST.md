@@ -1,6 +1,6 @@
 # Master Verification Checklist
 
-**Progress:** 78 requirements. Automated tests passing: 49. Waiting for a test (TBD): 14. Manual only: 15. Checked by hand: 0/78.
+**Progress:** 78 requirements. Automated tests passing: 61. Waiting for a test (TBD): 2. Manual only: 15. Checked by hand: 0/78.
 
 Only the project owner ticks the manual boxes, here and in the stage spec. Update this file when a stage completes.
 
@@ -57,18 +57,18 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 4 | S4-13 | Concurrent double cancel refunds once | Passing (2 named) | [ ] |
 | 4 | S4-14 | Returning seats cannot overflow the column | Passing (1 named) | [ ] |
 | 4 | S4-15 | A burst of 100 requests does not exhaust the connection pool | Passing (1 named) | [ ] |
-| 5 | S5-01 | Register and login in the ticket theme | TBD (Stage 5) | [ ] |
-| 5 | S5-02 | Auth wall and 401 redirect | TBD (Stage 5) | [ ] |
-| 5 | S5-03 | Hero with 3 to 4 ticket cards, Book and See More | TBD (Stage 5) | [ ] |
-| 5 | S5-04 | Geolocation with manual city fallback | TBD (Stage 5) | [ ] |
-| 5 | S5-05 | Search, city and category filtering | TBD (Stage 5) | [ ] |
-| 5 | S5-06 | Event details and Artist spotlight | TBD (Stage 5) | [ ] |
-| 5 | S5-07 | Book with validation; disabled when sold out or started | TBD (Stage 5) | [ ] |
-| 5 | S5-08 | Ticket slips with info, locked total, ID and QR | TBD (Stage 5) | [ ] |
-| 5 | S5-09 | Cancel shown only when eligible | TBD (Stage 5) | [ ] |
-| 5 | S5-10 | Admin CRUD and add seats | TBD (Stage 5) | [ ] |
-| 5 | S5-11 | Server error messages shown | TBD (Stage 5) | [ ] |
-| 5 | S5-12 | Cold-start loading state | TBD (Stage 5) | [ ] |
+| 5 | S5-01 | Register and login in the ticket theme | Passing (3 named) | [ ] |
+| 5 | S5-02 | Auth wall and 401 redirect | Passing (3 named) | [ ] |
+| 5 | S5-03 | Hero with 3 to 4 ticket cards, Book and See More | Passing (4 named) | [ ] |
+| 5 | S5-04 | Geolocation with manual city fallback | Passing (3 named) | [ ] |
+| 5 | S5-05 | Search, city and category filtering | Passing (3 named) | [ ] |
+| 5 | S5-06 | Event details and Artist spotlight | Passing (5 named) | [ ] |
+| 5 | S5-07 | Book with validation; disabled when sold out or started | Passing (5 named) | [ ] |
+| 5 | S5-08 | Ticket slips with info, locked total, ID and QR | Passing (3 named) | [ ] |
+| 5 | S5-09 | Cancel shown only when eligible | Passing (2 named) | [ ] |
+| 5 | S5-10 | Admin CRUD and add seats | Passing (6 named) | [ ] |
+| 5 | S5-11 | Server error messages shown | Passing (3 named) | [ ] |
+| 5 | S5-12 | Cold-start loading state | Passing (3 named) | [ ] |
 | 5 | S5-13 | Editorial print-ticket look, responsive | None (manual only) | [ ] |
 | 6 | S6-01 | CI is green | TBD (Stage 6) | [ ] |
 | 6 | S6-02 | CORS allows the frontend, with or without a trailing slash | TBD (Stage 6) | [ ] |

@@ -79,16 +79,16 @@ A React + Tailwind single-page app with a bold editorial print-ticket look, cove
 ## 6. Acceptance Criteria & Verification Checklist
 | ID | Requirement | Automated Test (exact name) | Manual Verification Step | Checked by Hand |
 |---|---|---|---|---|
-| S5-01 | Register and login in the ticket theme | TBD (Stage 5) | Register, log in, try a wrong password | [ ] |
-| S5-02 | Auth wall and 401 redirect | TBD (Stage 5) | Open `/` logged out; corrupt the stored token | [ ] |
-| S5-03 | Hero with 3 to 4 ticket cards, Book and See More | TBD (Stage 5) | Check on desktop and phone widths | [ ] |
-| S5-04 | Geolocation with manual city fallback | TBD (Stage 5) | Allow, then deny, the location prompt | [ ] |
-| S5-05 | Search, city and category filtering | TBD (Stage 5) | Combine filters, then clear them | [ ] |
-| S5-06 | Event details and Artist spotlight | TBD (Stage 5) | Press See More on an event with and without artist | [ ] |
-| S5-07 | Book with validation; disabled when sold out or started | TBD (Stage 5) | Book a ticket; try a sold-out event | [ ] |
-| S5-08 | Ticket slips with info, locked total, ID and QR | TBD (Stage 5) | Scan the QR with a phone | [ ] |
-| S5-09 | Cancel shown only when eligible | TBD (Stage 5) | Cancel a booking; seats come back | [ ] |
-| S5-10 | Admin CRUD and add seats | TBD (Stage 5) | Create, edit, add seats, delete; hidden for users | [ ] |
-| S5-11 | Server error messages shown | TBD (Stage 5) | Create a duplicate event code | [ ] |
-| S5-12 | Cold-start loading state | TBD (Stage 5) | Throttle the network or stop the API | [ ] |
+| S5-01 | Register and login in the ticket theme | `S5-01 logs in and stores the session`<br>`S5-01 shows the server message for a wrong password`<br>`S5-01 registers, logs in and opens the events page` | Register, log in, try a wrong password | [ ] |
+| S5-02 | Auth wall and 401 redirect | `S5-02 sends a logged-out visitor to the login page`<br>`S5-02 clears the session and returns to login when the API answers 401`<br>`S5-02 logs out from the masthead` | Open `/` logged out; corrupt the stored token | [ ] |
+| S5-03 | Hero with 3 to 4 ticket cards, Book and See More | `S5-03 shows ticket cards for the next four upcoming events`<br>`S5-03 shows only the events that exist`<br>`S5-03 stamps sold-out and started events and disables Book`<br>`S5-03 says 1 seat, not 1 seats, for the last one` | Check on desktop and phone widths | [ ] |
+| S5-04 | Geolocation with manual city fallback | `S5-04 matches the location to the nearest listed city without sending it anywhere`<br>`S5-04 falls back to the city picker when location is denied`<br>`S5-04 falls back when location is unsupported or far from every listed city` | Allow, then deny, the location prompt | [ ] |
+| S5-05 | Search, city and category filtering | `S5-05 lists every upcoming event before any filter`<br>`S5-05 sends only the filled filters to the search endpoint`<br>`S5-05 shows an empty state, and clearing the filters brings events back` | Combine filters, then clear them | [ ] |
+| S5-06 | Event details and Artist spotlight | `S5-06 See more opens the event details under labelled facts`<br>`S5-06 closing the details returns focus to the button that opened them`<br>`S5-06 clicking the card itself opens the details`<br>`S5-06 spotlights each artist once with their bio`<br>`S5-06 hides the spotlight when no event has artist information` | Press See More on an event with and without artist | [ ] |
+| S5-07 | Book with validation; disabled when sold out or started | `S5-07 previews the total and books the chosen number of tickets`<br>`S5-07 refuses a ticket count outside 1 to the seats available`<br>`S5-07 disables the button while the booking is being made`<br>`S5-07 shows the server's 400 and refreshes the seats`<br>`S5-07 offers no booking form for a sold-out event` | Book a ticket; try a sold-out event | [ ] |
+| S5-08 | Ticket slips with info, locked total, ID and QR | `S5-08 shows a ticket stub with event info, locked total, reference and QR`<br>`S5-08 keeps cancelled bookings apart, stamped and without a QR`<br>`S5-08 invites a booking when there is none` | Scan the QR with a phone | [ ] |
+| S5-09 | Cancel shown only when eligible | `S5-09 offers Cancel only while the event has not started`<br>`S5-09 cancels once confirmed, with the button disabled while it runs` | Cancel a booking; seats come back | [ ] |
+| S5-10 | Admin CRUD and add seats | `S5-10 keeps a normal user out of the admin page`<br>`S5-10 creates an event with a UTC start time and null for blank optional fields`<br>`S5-10 edits an event without ever sending seats_available`<br>`S5-10 adds seats through add-seats`<br>`S5-10 deletes an event only once confirmed`<br>`S5-10 shows the Admin link to admins only` | Create, edit, add seats, delete; hidden for users | [ ] |
+| S5-11 | Server error messages shown | `S5-11 shows the server message for a duplicate event code and keeps the form`<br>`S5-11 shows why an event with bookings cannot be deleted, as plain text`<br>`S5-11 shows why a cancel was refused` | Create a duplicate event code | [ ] |
+| S5-12 | Cold-start loading state | `S5-12 says the server is waking only after 1.5 seconds`<br>`S5-12 covers a slow log-in, the first request a visitor makes`<br>`S5-12 offers a retry when the server cannot be reached` | Throttle the network or stop the API | [ ] |
 | S5-13 | Editorial print-ticket look, responsive | None (manual only) | Review every page: palette, typography, phone width | [ ] |
