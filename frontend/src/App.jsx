@@ -1,11 +1,20 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
+import Masthead from "./components/Masthead.jsx";
 import Events from "./pages/Events.jsx";
 import Login from "./pages/Login.jsx";
 
 function RequireLogin() {
-  return useAuth().session ? <Outlet /> : <Navigate to="/login" replace />;
+  if (!useAuth().session) return <Navigate to="/login" replace />;
+  return (
+    <>
+      <Masthead />
+      <main id="content">
+        <Outlet />
+      </main>
+    </>
+  );
 }
 
 export default function App() {

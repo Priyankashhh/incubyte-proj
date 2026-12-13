@@ -1,6 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
-import { api } from "../api/client.js";
+import { api, setUnauthorizedHandler } from "../api/client.js";
 
 const AuthContext = createContext(null);
 const stored = () => JSON.parse(localStorage.getItem("session"));
@@ -15,7 +15,14 @@ export function AuthProvider({ children }) {
     setSession(next);
   }
 
-  return <AuthContext.Provider value={{ session, login }}>{children}</AuthContext.Provider>;
+  function logout() {
+    localStorage.removeItem("session");
+    setSession(null);
+  }
+
+  useEffect(() => setUnauthorizedHandler(logout), []);
+
+  return <AuthContext.Provider value={{ session, login, logout }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);
