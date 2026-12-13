@@ -34,7 +34,12 @@ Code = text_of(50)
 Title = text_of(200)
 Category = Literal["concert", "conference", "sports", "theatre", "other"]
 StartsAt = Annotated[AwareDatetime, AfterValidator(fits_every_timezone)]
-Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+Price = Annotated[
+    Decimal,
+    Field(ge=0, max_digits=10, decimal_places=2),
+    # "0E-20000" passes the limits above, but PostgreSQL cannot read it: rewrite as 0.00.
+    AfterValidator(lambda value: value.quantize(Decimal("0.01"))),
+]
 # strict: "2", 2.5 and true are not whole numbers
 SeatCount = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]
 ShortText = text_of(100)
