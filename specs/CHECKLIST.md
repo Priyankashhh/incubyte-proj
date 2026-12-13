@@ -1,6 +1,6 @@
 # Master Verification Checklist
 
-**Progress:** 77 requirements. Automated tests passing: 34. Waiting for a test (TBD): 28. Manual only: 15. Checked by hand: 0/77.
+**Progress:** 77 requirements. Automated tests passing: 48. Waiting for a test (TBD): 14. Manual only: 15. Checked by hand: 0/77.
 
 Only the project owner ticks the manual boxes, here and in the stage spec. Update this file when a stage completes.
 
@@ -42,20 +42,20 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 3 | S3-16 | Admin adds seats, strict count | Passing (3 named) | [ ] |
 | 3 | S3-17 | Add seats refused when started or too many | Passing (2 named) | [ ] |
 | 3 | S3-18 | Concurrent delete never causes a 500 | Passing (2 named) | [ ] |
-| 4 | S4-01 | Booking reduces seats and returns the booking | TBD (Stage 4) | [ ] |
-| 4 | S4-02 | Booking needs a login | TBD (Stage 4) | [ ] |
-| 4 | S4-03 | Invalid ticket values change nothing | TBD (Stage 4) | [ ] |
-| 4 | S4-04 | Cannot book more than available | TBD (Stage 4) | [ ] |
-| 4 | S4-05 | Started or missing event cannot be booked | TBD (Stage 4) | [ ] |
-| 4 | S4-06 | Total above the column limit is refused | TBD (Stage 4) | [ ] |
-| 4 | S4-07 | Concurrent booking never oversells | TBD (Stage 4) | [ ] |
-| 4 | S4-08 | My bookings: own only, newest first, with event details | TBD (Stage 4) | [ ] |
-| 4 | S4-09 | Total keeps its price after a price change | TBD (Stage 4) | [ ] |
-| 4 | S4-10 | Cancel returns the seats | TBD (Stage 4) | [ ] |
-| 4 | S4-11 | Only the owner can cancel | TBD (Stage 4) | [ ] |
-| 4 | S4-12 | No double or late cancel | TBD (Stage 4) | [ ] |
-| 4 | S4-13 | Concurrent double cancel refunds once | TBD (Stage 4) | [ ] |
-| 4 | S4-14 | Returning seats cannot overflow the column | TBD (Stage 4) | [ ] |
+| 4 | S4-01 | Booking reduces seats and returns the booking | Passing (2 named) | [ ] |
+| 4 | S4-02 | Booking needs a login | Passing (3 named) | [ ] |
+| 4 | S4-03 | Invalid ticket values change nothing | Passing (1 named) | [ ] |
+| 4 | S4-04 | Cannot book more than available | Passing (1 named) | [ ] |
+| 4 | S4-05 | Started or missing event cannot be booked | Passing (2 named) | [ ] |
+| 4 | S4-06 | Total above the column limit is refused | Passing (1 named) | [ ] |
+| 4 | S4-07 | Concurrent booking never oversells | Passing (1 named) | [ ] |
+| 4 | S4-08 | My bookings: own only, newest first, with event details | Passing (2 named) | [ ] |
+| 4 | S4-09 | Total keeps its price after a price change | Passing (1 named) | [ ] |
+| 4 | S4-10 | Cancel returns the seats | Passing (1 named) | [ ] |
+| 4 | S4-11 | Only the owner can cancel | Passing (2 named) | [ ] |
+| 4 | S4-12 | No double or late cancel | Passing (2 named) | [ ] |
+| 4 | S4-13 | Concurrent double cancel refunds once | Passing (2 named) | [ ] |
+| 4 | S4-14 | Returning seats cannot overflow the column | Passing (1 named) | [ ] |
 | 5 | S5-01 | Register and login in the ticket theme | TBD (Stage 5) | [ ] |
 | 5 | S5-02 | Auth wall and 401 redirect | TBD (Stage 5) | [ ] |
 | 5 | S5-03 | Hero with 3 to 4 ticket cards, Book and See More | TBD (Stage 5) | [ ] |
