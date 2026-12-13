@@ -136,3 +136,17 @@ def test_only_an_admin_can_update_events(client, role, status):
     headers = auth_headers(client, role) if role else {}
 
     assert update(client, headers, event_id, name="Mine now").status_code == status
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"seats_available": 5}, {"id": 7}, {"surprise": "x"}, {"name": None}, {"price": "-1"}],
+    ids=["seats", "id", "unknown", "null-name", "negative-price"],
+)
+def test_an_update_with_a_forbidden_or_invalid_field_is_a_422(client, admin, changes):
+    event = create(client, admin).json()
+
+    response = update(client, admin, event["id"], **changes)
+
+    assert response.status_code == 422
+    assert client.get("/api/events", headers=admin).json() == [event]
