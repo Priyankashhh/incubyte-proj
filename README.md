@@ -10,9 +10,9 @@
 
 > Render's free tier sleeps when idle, so the first request can take about 30–50 seconds.
 
-**Demo admin:** `admin@admitone.demo` / `<DEMO_ADMIN_PASSWORD>`
-
-Normal users can sign up at `/register`, or with "Sign Up" on `/login`.
+Sign up at `/register`, or with "Sign Up" on `/login`. No admin password is published for the live
+site; the admin dashboard is shown in [Screenshots](#screenshots), and you can create your own admin
+in a [local setup](#local-setup).
 
 ## Overview
 
