@@ -60,7 +60,7 @@ export default function Login({ register = false }) {
           </p>
         )}
         <button className="btn btn-red w-full" disabled={busy}>
-          {busy ? "Logging in…" : "Log in"}
+          {busy ? "Please wait…" : action}
         </button>
       </form>
       <p className="mt-5 text-center text-sm">
