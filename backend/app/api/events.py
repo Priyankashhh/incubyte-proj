@@ -21,7 +21,7 @@ def list_events(db: Annotated[Session, Depends(get_db)]) -> list[Event]:
     return event_service.list_upcoming(db)
 
 
-@router.get("/search", response_model=list[EventResponse])
+@router.get("/search", response_model=list[EventResponse], dependencies=logged_in)
 def search_events(
     search: Annotated[EventSearch, Query()], db: Annotated[Session, Depends(get_db)]
 ) -> list[Event]:
