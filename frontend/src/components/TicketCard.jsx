@@ -5,7 +5,11 @@ export default function TicketCard({ event, onOpen }) {
   const started = hasStarted(event.starts_at);
   const soldOut = event.seats_available === 0;
   return (
-    <article className="lift h-full">
+    // The click is a mouse shortcut; keyboard users have the See more button.
+    <article
+      className="lift h-full cursor-pointer"
+      onClick={(click) => !click.target.closest("button") && onOpen(event)}
+    >
       <div className="paper ticket flex h-full flex-col bg-paper sm:flex-row">
         <div className="min-w-0 flex-1 py-5 pr-4 pl-6">
           <p className="font-mono text-xs font-bold text-oxblood" translate="no">
