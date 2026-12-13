@@ -248,7 +248,8 @@ tests and builds the frontend on Node 20.
     Ponytail code review.
   - A fact-forcing hook that made the assistant state what a command was for before running it.
 - **Gemini** was used for architecture review and prompt planning.
-- The unedited Claude Code session transcripts are in [`prompts/`](prompts/).
+- AI chat history is in [`prompts/`](prompts/): the unedited Claude Code session transcripts, and
+  [public share links to the Gemini sessions](prompts/gemini-share-links.md).
 
 ### AI co-authorship
 
