@@ -136,3 +136,14 @@
     @apply inline-block -rotate-12 border-4 border-double border-stamp bg-paper px-3 py-1 font-poster text-2xl tracking-widest text-stamp uppercase;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

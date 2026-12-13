@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
 import CollageCanvas from "./CollageCanvas.jsx";
+import Typewriter from "./Typewriter.jsx";
 
 const TABS = [
   { to: "/login", label: "Log In" },
@@ -17,7 +18,9 @@ export default function AuthSlip({ current, children }) {
         <p className="font-mono text-sm font-bold text-acid" translate="no">
           ADMIT ONE
         </p>
-        <h1 className="headline mt-2 text-4xl sm:text-5xl">Your night starts here</h1>
+        <h1 aria-label="Your night starts here" className="headline mt-2 text-4xl sm:text-5xl">
+          <Typewriter text="Your night starts here" />
+        </h1>
         <p className="mt-3 text-cream">
           <span className="font-bold text-acid">Gigs</span>, <span className="font-bold text-acid">theatre</span> and{" "}
           <span className="font-bold text-acid">match days</span>, with your pass on your phone.
