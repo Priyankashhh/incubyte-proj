@@ -191,3 +191,11 @@ def test_an_admin_deletes_an_event(client, admin):
     assert delete(client, admin, event["id"]).status_code == 204
     assert client.get("/api/events", headers=admin).json() == []
     assert delete(client, admin, event["id"]).status_code == 404
+
+
+@pytest.mark.parametrize("role, status", [(None, 401), ("user", 403)], ids=["anonymous", "user"])
+def test_only_an_admin_can_delete_events(client, role, status):
+    event_id = insert_event()
+    headers = auth_headers(client, role) if role else {}
+
+    assert delete(client, headers, event_id).status_code == status
