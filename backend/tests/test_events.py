@@ -3,7 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import pytest
+from sqlalchemy import event as sqlalchemy_event
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.database import engine
 from tests.helpers import (
@@ -287,3 +289,23 @@ def test_updating_an_event_while_it_is_being_deleted_is_a_404(client, admin):
         response = request.result()
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "send",
+    [
+        lambda client, admin, event_id: update(client, admin, event_id, name="Rock Day"),
+        lambda client, admin, event_id: add_seats(client, admin, event_id, 5),
+    ],
+    ids=["update", "add-seats"],
+)
+def test_a_delete_right_after_a_change_is_saved_does_not_break_the_response(client, admin, send):
+    event_id = insert_event()
+
+    def delete_the_row(session):
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM events"))
+
+    sqlalchemy_event.listen(Session, "after_commit", delete_the_row, once=True)
+
+    assert send(client, admin, event_id).status_code == 200
