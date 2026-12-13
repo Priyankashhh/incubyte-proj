@@ -1,6 +1,13 @@
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import pytest
+from sqlalchemy import event as sqlalchemy_event
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.database import engine
 
 from tests.helpers import (
     auth_headers,
@@ -260,3 +267,26 @@ def test_only_an_admin_can_add_seats(client, role, status):
     headers = auth_headers(client, role) if role else {}
 
     assert add_seats(client, headers, event_id, 5).status_code == status
+
+
+def wait_until_a_query_is_blocked():
+    query = text("SELECT count(*) FROM pg_locks WHERE NOT granted")
+    for _ in range(100):
+        with engine.connect() as connection:
+            if connection.execute(query).scalar_one():
+                return
+        time.sleep(0.05)
+    pytest.fail("the request never waited for the row lock")
+
+
+def test_updating_an_event_while_it_is_being_deleted_is_a_404(client, admin):
+    event_id = insert_event()
+
+    with ThreadPoolExecutor() as pool:
+        with engine.begin() as deleting:
+            deleting.execute(text("DELETE FROM events"))
+            request = pool.submit(update, client, admin, event_id, name="Too late")
+            wait_until_a_query_is_blocked()
+        response = request.result()
+
+    assert response.status_code == 404
