@@ -309,3 +309,12 @@ def test_a_delete_right_after_a_change_is_saved_does_not_break_the_response(clie
     sqlalchemy_event.listen(Session, "after_commit", delete_the_row, once=True)
 
     assert send(client, admin, event_id).status_code == 200
+
+
+def test_seats_cannot_exceed_what_the_column_can_hold(client, admin):
+    event_id = insert_event(seats_available=2**31 - 3)
+
+    response = add_seats(client, admin, event_id, 5)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Too many seats for one event"}
