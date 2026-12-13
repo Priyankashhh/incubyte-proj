@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    model_validator,
 )
 
 
@@ -62,6 +63,12 @@ class EventSearch(BaseModel):
     date_to: date | None = None
     min_price: Price | None = None
     max_price: Price | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def drop_blank_filters(cls, params: dict) -> dict:
+        # A submitted but empty search box means "no filter".
+        return {key: value for key, value in params.items() if str(value).strip()}
 
 
 class EventResponse(BaseModel):
