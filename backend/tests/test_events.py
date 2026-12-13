@@ -104,3 +104,7 @@ def test_the_list_shows_upcoming_events_soonest_first(client):
     assert response.status_code == 200
     assert [event["code"] for event in response.json()] == ["SOON", "LATER"]
     assert response.json()[0]["city"] == "Pune"
+
+
+def test_listing_events_needs_a_login(client):
+    assert client.get("/api/events").status_code == 401
