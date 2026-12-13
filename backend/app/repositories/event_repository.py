@@ -12,9 +12,10 @@ def add(db: Session, event: Event) -> None:
 def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
     search = search or EventSearch()
     conditions = []
-    if search.name:
-        # autoescape: "%" and "_" typed by a user are not wildcards
-        conditions.append(Event.name.icontains(search.name, autoescape=True))
+    for column, text in ((Event.name, search.name), (Event.venue, search.venue)):
+        if text:
+            # autoescape: "%" and "_" typed by a user are not wildcards
+            conditions.append(column.icontains(text, autoescape=True))
     query = (
         select(Event)
         .where(Event.starts_at > func.now(), *conditions)
