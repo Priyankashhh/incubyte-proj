@@ -1,11 +1,25 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import auth
 from app.config import get_settings
+from app.database import engine
+from app.models import Base
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # shortcut: create_all never alters tables; move to Alembic once production data exists.
+    Base.metadata.create_all(engine)
+    yield
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Event Ticket Booking API")
+    app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    app.include_router(auth.router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[origin.strip() for origin in get_settings().cors_origins.split(",")],
