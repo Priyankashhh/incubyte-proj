@@ -22,6 +22,10 @@ def _require_future(starts_at: datetime) -> None:
         raise EventInPast
 
 
+def list_upcoming(db: Session) -> list[Event]:
+    return event_repository.upcoming(db)
+
+
 def create(db: Session, data: EventCreate) -> Event:
     _require_future(data.starts_at)
     event = Event(**data.model_dump())

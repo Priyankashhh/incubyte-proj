@@ -15,6 +15,11 @@ router = APIRouter(prefix="/api/events", tags=["events"])
 admin_only = [Depends(require_admin)]
 
 
+@router.get("", response_model=list[EventResponse])
+def list_events(db: Annotated[Session, Depends(get_db)]) -> list[Event]:
+    return event_service.list_upcoming(db)
+
+
 @router.post(
     "", status_code=status.HTTP_201_CREATED, response_model=EventResponse, dependencies=admin_only
 )
