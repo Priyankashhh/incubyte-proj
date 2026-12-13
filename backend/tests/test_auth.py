@@ -1,4 +1,5 @@
 import bcrypt
+import pytest
 from sqlalchemy import text
 
 from app.database import engine
@@ -47,3 +48,24 @@ def test_register_treats_email_case_and_spaces_as_the_same_address(client):
 
     assert first.json()["email"] == "user@mail.com"
     assert register(client, email="user@mail.com").status_code == 409
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"password": "a" * 7},
+        {"password": "a" * 73},
+        # 25 characters but 75 bytes: bcrypt's limit is in bytes.
+        {"password": "€" * 25},
+        {"name": "   "},
+        {"name": "a" * 101},
+        {"email": "not-an-email"},
+    ],
+)
+def test_register_rejects_invalid_input(client, overrides):
+    assert register(client, **overrides).status_code == 422
+
+
+@pytest.mark.parametrize("password", ["a" * 8, "a" * 72])
+def test_register_accepts_passwords_at_the_limits(client, password):
+    assert register(client, password=password).status_code == 201
