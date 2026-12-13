@@ -63,3 +63,34 @@ test("S5-01 registers, logs in and opens the events page", async () => {
   expect(calls[0].body).toEqual({ name: "Ana", email: "ana@example.com", password: "password123" });
   expect(calls[1].path).toBe("/api/auth/login");
 });
+
+test("S5-02 clears the session and returns to login when the API answers 401", async () => {
+  mockApi({ "GET /api/events": [401, { detail: "Not authenticated" }] });
+
+  renderApp("/", { role: "user" });
+
+  expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();
+  expect(localStorage.getItem("session")).toBeNull();
+});
+
+test("S5-02 logs out from the masthead", async () => {
+  mockApi({ "GET /api/events": [] });
+  const user = userEvent.setup();
+  renderApp("/", { role: "user" });
+
+  await user.click(screen.getByRole("button", { name: "Log out" }));
+
+  expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
+  expect(localStorage.getItem("session")).toBeNull();
+});
+
+test("S5-10 shows the Admin link to admins only", () => {
+  mockApi({ "GET /api/events": [] });
+  const { unmount } = renderApp("/", { role: "user" });
+  expect(screen.getByRole("link", { name: "My bookings" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
+  unmount();
+
+  renderApp("/", { role: "admin" });
+  expect(screen.getByRole("link", { name: "Admin" })).toBeTruthy();
+});
