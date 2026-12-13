@@ -12,7 +12,8 @@ MAX_TOTAL = Decimal("99999999.99")
 
 
 def book(db: Session, user_id: int, event_id: int, tickets: int) -> Booking:
-    event = event_service.get_event(db, event_id)
+    # Locked until commit, so simultaneous bookings check the seats one at a time.
+    event = event_service.get_event(db, event_id, lock=True)
     event_service.require_not_started(event)
     if tickets > event.seats_available:
         raise NotEnoughSeats
