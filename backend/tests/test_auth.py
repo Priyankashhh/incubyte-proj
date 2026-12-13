@@ -1,7 +1,9 @@
 import bcrypt
+import jwt
 import pytest
 from sqlalchemy import text
 
+from app.config import get_settings
 from app.database import engine
 
 NEW_USER = {"name": "Asha", "email": "asha@example.com", "password": "correct-horse"}
@@ -78,3 +80,39 @@ def test_validation_errors_use_a_string_detail_without_echoing_the_password(clie
     assert response.json() == {
         "detail": "password: Value error, Password must be 8 to 72 bytes long"
     }
+
+
+def login(client, email=NEW_USER["email"], password=NEW_USER["password"]):
+    return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+def test_login_returns_a_token_and_the_role(client):
+    user_id = register(client).json()["id"]
+
+    response = login(client, email="ASHA@example.com")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["token_type"], body["role"]) == ("bearer", "user")
+    claims = jwt.decode(body["access_token"], get_settings().jwt_secret, algorithms=["HS256"])
+    assert claims["sub"] == str(user_id)
+    assert claims["exp"] - claims["iat"] == get_settings().token_minutes * 60
+
+
+@pytest.mark.parametrize(
+    "credentials",
+    [
+        {"password": "wrong-password"},
+        {"email": "nobody@example.com"},
+        # bcrypt raises above 72 bytes; this must be a refusal, not a 500.
+        {"password": "a" * 73},
+    ],
+)
+def test_login_rejects_bad_credentials_with_one_message(client, credentials):
+    register(client)
+
+    response = login(client, **credentials)
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Incorrect email or password"}
+    assert response.headers["www-authenticate"] == "Bearer"
