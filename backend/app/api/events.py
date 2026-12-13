@@ -36,7 +36,7 @@ def create_event(body: EventCreate, db: Annotated[Session, Depends(get_db)]) -> 
     return event_service.create(db, body)
 
 
-@router.put("/{event_id}", response_model=EventResponse)
+@router.put("/{event_id}", response_model=EventResponse, dependencies=admin_only)
 def update_event(
     event_id: EventId, body: EventUpdate, db: Annotated[Session, Depends(get_db)]
 ) -> Event:
