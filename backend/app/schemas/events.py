@@ -55,9 +55,9 @@ class EventCreate(BaseModel):
 
 
 class EventSearch(BaseModel):
-    name: str | None = None
-    venue: str | None = None
-    city: str | None = None
+    name: Title | None = None
+    venue: Title | None = None
+    city: ShortText | None = None
     category: Category | None = None
     date_from: date | None = None
     date_to: date | None = None
