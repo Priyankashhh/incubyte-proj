@@ -1,4 +1,36 @@
-# Event Ticket Booking System
+# Admit One: Event Ticket Booking System
+
+A full-stack web app for finding events and booking tickets, with a FastAPI backend, a PostgreSQL
+database and a React single-page frontend. Built test-first as a TDD kata.
+
+**Contents:** [About](#about) · [Live deployment](#live-deployment) ·
+[Project structure](#project-structure) · [Architecture](#architecture) ·
+[Local setup](#local-setup) · [Testing and CI](#testing-and-ci) · [Screenshots](#screenshots) ·
+[My AI Usage](#my-ai-usage)
+
+## About
+
+Admit One sells tickets for concerts, conferences, sports, theatre and other events.
+
+**Users can:**
+
+- register and log in (JWT authentication);
+- browse upcoming events, and search them by name, venue, city, category, date range and price range;
+- book one or more tickets, then see each booking with a ticket reference and QR code;
+- cancel their own bookings before the event starts.
+
+**Admins can** create, edit and delete events and add seats.
+
+**Business rules the API enforces:**
+
+- Event codes are unique.
+- A booking is a whole number of tickets, at least 1 and no more than the seats available.
+- An event that has started cannot be booked, and its bookings cannot be cancelled.
+- A booking keeps the total price paid at the time of booking.
+- Cancelling returns the seats, and a booking cannot be cancelled twice.
+
+**Stack:** FastAPI, SQLAlchemy 2, PostgreSQL (`psycopg`), React (Vite, JSX), Tailwind CSS,
+Framer Motion.
 
 ## Live deployment
 
@@ -14,25 +46,44 @@ Sign up at `/register`, or with "Sign Up" on `/login`. No admin password is publ
 site; the admin dashboard is shown in [Screenshots](#screenshots), and you can create your own admin
 in a [local setup](#local-setup). Admin access for reviewers is available on request.
 
-## Overview
+## Project structure
 
-Users browse and search upcoming events, book tickets, see their tickets with a QR code and cancel
-them. Admins create, edit and delete events and add seats. Built test-first as a TDD kata.
-
-**Stack:** FastAPI, SQLAlchemy 2, PostgreSQL (`psycopg`), React (Vite, JSX), Tailwind CSS,
-Framer Motion.
+```
+.
+├── backend/
+│   ├── app/
+│   │   ├── api/            HTTP only: routes and dependencies
+│   │   ├── services/       business rules
+│   │   ├── repositories/   database queries
+│   │   ├── schemas/        request and response validation
+│   │   ├── scripts/        create databases, create admin, seed demo data
+│   │   ├── models.py       database tables
+│   │   ├── security.py     password hashing and tokens
+│   │   ├── errors.py       domain errors and their HTTP responses
+│   │   ├── config.py       settings from the environment
+│   │   ├── database.py     engine and sessions
+│   │   └── main.py         application entry point
+│   └── tests/              pytest suite
+├── frontend/
+│   └── src/
+│       ├── pages/          Login, Events, MyBookings, AdminEvents
+│       ├── components/     UI building blocks
+│       ├── api/            API client
+│       ├── auth/           login state
+│       ├── lib/            formatting, cities and hooks
+│       └── test/           Vitest tests
+├── specs/                  one spec per stage, and a checklist
+├── prompts/                AI session transcripts
+├── docs/screenshots/       images used in this README
+├── .github/workflows/      CI
+├── render.yaml             backend deployment blueprint
+└── CLAUDE.md               instructions given to Claude Code
+```
 
 ## Architecture
 
-```
-backend/app/api/           HTTP only: routes and dependencies
-backend/app/services/      business rules
-backend/app/repositories/  queries only
-PostgreSQL                 via SQLAlchemy 2 and psycopg
-```
-
-Services raise the errors in `app/errors.py`, and one handler turns them into
-`{"detail": "..."}`.
+Requests flow one way: `api/` → `services/` → `repositories/` → PostgreSQL. Services raise the errors
+in `app/errors.py`, and one handler turns them into `{"detail": "..."}`.
 
 ### Security and auth
 
@@ -196,9 +247,25 @@ tests and builds the frontend on Node 20.
   - Skills and plugins, including a TDD workflow, frontend design, web interface guidelines and
     Ponytail code review.
   - A fact-forcing hook that made the assistant state what a command was for before running it.
-  - AI-assisted commits carry a `Co-authored-by: Claude Code` trailer.
 - **Gemini** was used for architecture review and prompt planning.
 - The unedited Claude Code session transcripts are in [`prompts/`](prompts/).
+
+### AI co-authorship
+
+Every AI-assisted commit names the AI as a co-author, with two empty lines before the trailer:
+
+```
+docs: add README and stage 7 verification notes
+
+
+Co-authored-by: Claude Code <AI@users.noreply.github.com>
+```
+
+Commits without the trailer only add exported session transcripts. To list the co-authors:
+
+```sh
+git log --format="%h %s | %(trailers:key=Co-authored-by,separator=%x2C)"
+```
 
 ### My reflection
 
