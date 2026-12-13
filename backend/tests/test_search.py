@@ -100,3 +100,11 @@ def test_unstorable_characters_in_a_search_are_a_422(client, user, field):
     response = client.get("/api/events/search", params={field: "a\x00b"}, headers=user)
 
     assert response.status_code == 422
+
+
+# A zero written with a huge exponent passes validation but PostgreSQL cannot read it.
+@pytest.mark.parametrize("field, found", [("min_price", ["A"]), ("max_price", [])])
+def test_a_zero_price_with_a_huge_exponent_is_just_zero(client, user, field, found):
+    insert_event(code="A")
+
+    assert search(client, user, **{field: "0E-20000"}) == found

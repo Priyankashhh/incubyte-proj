@@ -318,3 +318,10 @@ def test_seats_cannot_exceed_what_the_column_can_hold(client, admin):
 
     assert response.status_code == 400
     assert response.json() == {"detail": "Too many seats for one event"}
+
+
+def test_an_event_priced_zero_with_a_huge_exponent_is_free(client, admin):
+    response = create(client, admin, price="0E-1000000")
+
+    assert response.status_code == 201
+    assert response.json()["price"] == "0.00"
