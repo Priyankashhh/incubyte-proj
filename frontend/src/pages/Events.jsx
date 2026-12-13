@@ -33,7 +33,7 @@ export default function Events() {
   const path = searchPaths(category ? { ...filters, category } : filters);
   const results = useLoad(path);
   const [selected, setSelected] = useState(null);
-  const form = useRef(null);
+  const dock = useRef(null);
 
   const open = (event, { book } = {}) => setSelected({ event, book });
   const found = path ? results.data : events;
@@ -65,7 +65,7 @@ export default function Events() {
       <LoadState load={load} />
       <Hero events={events} onOpen={open} />
       <CategoryStrip selected={category} onSelect={setCategory} />
-      <div ref={form}>
+      <div ref={dock}>
         <SearchSection onSearch={search} onClear={clear}>
           <NearYou eventCities={eventCities} />
         </SearchSection>
@@ -82,7 +82,7 @@ export default function Events() {
           <div className="glass mt-6 flex flex-col items-start gap-4 rounded-3xl p-8">
             <p className="text-lg">{empty}</p>
             {path || city ? (
-              <button type="button" className="btn btn-acid" onClick={() => form.current.querySelector("form").reset()}>
+              <button type="button" className="btn btn-acid" onClick={() => dock.current.querySelector("form").reset()}>
                 Clear filters
               </button>
             ) : (
@@ -96,7 +96,7 @@ export default function Events() {
         )}
         <EventGrid events={visible ?? []} onOpen={open} />
       </section>
-      <Spotlight events={events ?? []} />
+      <Spotlight events={events ?? []} onOpen={open} />
       {selected && (
         <EventDetails
           // The reloaded copy, or the last one seen if the event has left the list.
