@@ -76,3 +76,12 @@ def test_invalid_event_data_is_a_422(client, admin, bad):
 
     assert response.status_code == 422
     assert response.json()["detail"].startswith(next(iter(bad)))
+
+
+def test_a_duplicate_event_code_is_a_409(client, admin):
+    create(client, admin)
+
+    response = create(client, admin, name="Another night")
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event code is already in use"}
