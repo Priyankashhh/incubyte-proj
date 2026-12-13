@@ -30,6 +30,10 @@ def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
         conditions.append(Event.starts_at >= datetime.combine(search.date_from, time.min, UTC))
     if search.date_to:
         conditions.append(Event.starts_at <= datetime.combine(search.date_to, time.max, UTC))
+    if search.min_price is not None:
+        conditions.append(Event.price >= search.min_price)
+    if search.max_price is not None:
+        conditions.append(Event.price <= search.max_price)
     query = (
         select(Event)
         .where(Event.starts_at > func.now(), *conditions)

@@ -60,6 +60,8 @@ class EventSearch(BaseModel):
     category: Category | None = None
     date_from: date | None = None
     date_to: date | None = None
+    min_price: Price | None = None
+    max_price: Price | None = None
 
 
 class EventResponse(BaseModel):
