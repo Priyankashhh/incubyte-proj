@@ -24,7 +24,7 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 2 | S2-10 | Only a valid token of an existing user is accepted | Passing (4 named) | [ ] |
 | 2 | S2-11 | Admin routes follow the database role | Passing (2 named) | [ ] |
 | 2 | S2-12 | `create_admin` makes admins safely | Passing (4 named) | [ ] |
-| 3 | S3-01 | Admin creates an event, optional city and artist | Passing (1 named) | [ ] |
+| 3 | S3-01 | Admin creates an event, optional city and artist | Passing (2 named) | [ ] |
 | 3 | S3-02 | Create is admin only | Passing (1 named) | [ ] |
 | 3 | S3-03 | Invalid event data is 422 | Passing (1 named) | [ ] |
 | 3 | S3-04 | Event code is unique on create | Passing (1 named) | [ ] |
@@ -33,7 +33,7 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 3 | S3-07 | List and search need a login | Passing (2 named) | [ ] |
 | 3 | S3-08 | Text search by name, venue, city | Passing (3 named) | [ ] |
 | 3 | S3-09 | Category filter, filters combine | Passing (2 named) | [ ] |
-| 3 | S3-10 | Date and price ranges | Passing (3 named) | [ ] |
+| 3 | S3-10 | Date and price ranges | Passing (4 named) | [ ] |
 | 3 | S3-11 | Blank and unstorable filters handled | Passing (2 named) | [ ] |
 | 3 | S3-12 | Admin partial update; code stays unique | Passing (2 named) | [ ] |
 | 3 | S3-13 | Update guards: admin, missing, forbidden fields, started | Passing (4 named) | [ ] |

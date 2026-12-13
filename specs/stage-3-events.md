@@ -39,7 +39,7 @@ Admins manage events and seats; logged-in users browse and search upcoming event
 ## 6. Acceptance Criteria & Verification Checklist
 | ID | Requirement | Automated Test (exact name) | Manual Verification Step | Checked by Hand |
 |---|---|---|---|---|
-| S3-01 | Admin creates an event, optional city and artist | `tests/test_events.py::test_an_admin_creates_an_event` | Create one in `/docs`: 201, price shows 2 decimals | [ ] |
+| S3-01 | Admin creates an event, optional city and artist | `tests/test_events.py::test_an_admin_creates_an_event`<br>`tests/test_events.py::test_an_event_priced_zero_with_a_huge_exponent_is_free` | Create one in `/docs`: 201, price shows 2 decimals | [ ] |
 | S3-02 | Create is admin only | `tests/test_events.py::test_only_an_admin_can_create_events` | Try with a user token: 403 | [ ] |
 | S3-03 | Invalid event data is 422 | `tests/test_events.py::test_invalid_event_data_is_a_422` | Send price `-1`, seats `2.5`: 422 | [ ] |
 | S3-04 | Event code is unique on create | `tests/test_events.py::test_a_duplicate_event_code_is_a_409` | Create the same code twice: 409 | [ ] |
@@ -48,7 +48,7 @@ Admins manage events and seats; logged-in users browse and search upcoming event
 | S3-07 | List and search need a login | `tests/test_events.py::test_listing_events_needs_a_login`<br>`tests/test_search.py::test_search_needs_a_login` | Call both without a token: 401 | [ ] |
 | S3-08 | Text search by name, venue, city | `tests/test_search.py::test_name_matches_part_of_it_ignoring_case_among_upcoming_events`<br>`tests/test_search.py::test_venue_matches_part_of_it_ignoring_case`<br>`tests/test_search.py::test_city_matches_part_of_it_ignoring_case` | Search part of a name in another case | [ ] |
 | S3-09 | Category filter, filters combine | `tests/test_search.py::test_category_matches_exactly_and_filters_combine`<br>`tests/test_search.py::test_an_unknown_category_is_a_422` | Combine category and venue | [ ] |
-| S3-10 | Date and price ranges | `tests/test_search.py::test_the_date_range_covers_whole_days`<br>`tests/test_search.py::test_the_price_range_includes_both_ends`<br>`tests/test_search.py::test_a_negative_price_filter_is_a_422` | Use the same day for `date_from` and `date_to` | [ ] |
+| S3-10 | Date and price ranges | `tests/test_search.py::test_the_date_range_covers_whole_days`<br>`tests/test_search.py::test_the_price_range_includes_both_ends`<br>`tests/test_search.py::test_a_negative_price_filter_is_a_422`<br>`tests/test_search.py::test_a_zero_price_with_a_huge_exponent_is_just_zero` | Use the same day for `date_from` and `date_to` | [ ] |
 | S3-11 | Blank and unstorable filters handled | `tests/test_search.py::test_blank_filters_are_ignored`<br>`tests/test_search.py::test_unstorable_characters_in_a_search_are_a_422` | Search with `name=` empty: all upcoming | [ ] |
 | S3-12 | Admin partial update; code stays unique | `tests/test_events.py::test_an_admin_updates_only_the_fields_sent`<br>`tests/test_events.py::test_an_update_cannot_take_another_events_code` | Change only the name; then reuse another code: 409 | [ ] |
 | S3-13 | Update guards: admin, missing, forbidden fields, started | `tests/test_events.py::test_only_an_admin_can_update_events`<br>`tests/test_events.py::test_updating_a_missing_event_is_refused`<br>`tests/test_events.py::test_an_update_with_a_forbidden_or_invalid_field_is_a_422`<br>`tests/test_events.py::test_a_started_event_cannot_be_edited` | PUT `seats_available`: 422; id 999999: 404 | [ ] |
