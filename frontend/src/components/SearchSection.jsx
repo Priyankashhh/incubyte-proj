@@ -1,79 +1,54 @@
-import { CATEGORIES, titled } from "../lib/categories.js";
-import EventGrid from "./EventGrid.jsx";
-import Waking from "./Waking.jsx";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 
-const inputs = [
-  { name: "name", label: "Event name", type: "search" },
-  { name: "venue", label: "Venue", type: "search" },
-  { name: "date_from", label: "From date", type: "date" },
-  { name: "date_to", label: "To date", type: "date" },
-  { name: "min_price", label: "Min price", type: "number", min: 0, step: "0.01", inputMode: "decimal" },
-  { name: "max_price", label: "Max price", type: "number", min: 0, step: "0.01", inputMode: "decimal" },
+const FILTERS = [
+  { name: "date_from", label: "Date From", type: "date" },
+  { name: "date_to", label: "Date To", type: "date" },
+  { name: "min_price", label: "Min Price", type: "number", min: 0, step: "0.01", inputMode: "decimal" },
+  { name: "max_price", label: "Max Price", type: "number", min: 0, step: "0.01", inputMode: "decimal" },
 ];
 
-export default function SearchSection({ cities, events, error, waking, filtered, onSearch, onOpen }) {
+/** The glass dock: where you are (`children`), then what you are looking for. */
+export default function SearchSection({ children, onSearch, onClear }) {
+  const [open, setOpen] = useState(false);
+
   function submit(submitted) {
     submitted.preventDefault();
     const filled = [...new FormData(submitted.target)].filter(([, value]) => value.trim());
-    onSearch(new URLSearchParams(filled).toString());
+    onSearch(Object.fromEntries(filled));
   }
 
   return (
-    <section aria-labelledby="upcoming-title" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 id="upcoming-title" className="display text-5xl">
-        Upcoming events
-      </h2>
-      <form
-        onSubmit={submit}
-        onReset={() => onSearch("")}
-        autoComplete="off"
-        className="mt-6 grid gap-4 border-y-2 border-ink bg-newsprint p-4 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {inputs.map(({ label, ...props }) => (
-          <label key={props.name} className="field-label">
-            {label}
-            <input className="field" {...props} />
-          </label>
-        ))}
-        <label className="field-label">
-          City
-          <select className="field bg-paper" name="city">
-            <option value="">Any city</option>
-            {cities.map((city) => (
-              <option key={city}>{city}</option>
+    <section aria-label="Find events" className="mx-auto max-w-6xl px-4 pt-10">
+      <div className="glass rounded-3xl p-4 sm:p-6">
+        {children}
+        <form onSubmit={submit} onReset={onClear} autoComplete="off" className="mt-4 border-t border-white/15 pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="relative min-w-52 flex-1">
+              <span className="sr-only">Search events</span>
+              <Search aria-hidden="true" className="absolute top-4 left-4 size-5 text-cream" />
+              <input className="field mt-0 rounded-full py-3 pl-12" type="search" name="q" placeholder="Search events, venues..." />
+            </label>
+            <button className="btn btn-acid">Search</button>
+            <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+              <SlidersHorizontal aria-hidden="true" className="size-4" />
+              Filters
+            </button>
+            <button type="reset" className="btn">
+              Clear filters
+            </button>
+          </div>
+          {/* Hidden, not removed: collapsing must not lose what was typed. */}
+          <div hidden={!open} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {FILTERS.map(({ label, ...props }) => (
+              <label key={props.name} className="field-label">
+                {label}
+                <input className="field" {...props} />
+              </label>
             ))}
-          </select>
-        </label>
-        <label className="field-label">
-          Category
-          <select className="field bg-paper" name="category">
-            <option value="">Any category</option>
-            {CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {titled(category)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex gap-3 sm:col-span-2 lg:col-span-4">
-          <button className="btn">Search</button>
-          <button type="reset" className="btn btn-line">
-            Clear filters
-          </button>
-        </div>
-      </form>
-      {waking && <Waking />}
-      {error && (
-        <p role="alert" className="error mt-6">
-          {error}
-        </p>
-      )}
-      {events?.length === 0 && (
-        <p className="mt-6 border-2 border-dashed border-ink/40 p-6">
-          {filtered ? "No events match those filters." : "No upcoming events yet."}
-        </p>
-      )}
-      <EventGrid events={events ?? []} onOpen={onOpen} />
+          </div>
+        </form>
+      </div>
     </section>
   );
 }

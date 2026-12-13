@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import Masthead from "./components/Masthead.jsx";
+import { CityProvider } from "./lib/CityContext.jsx";
 import AdminEvents from "./pages/AdminEvents.jsx";
 import Events from "./pages/Events.jsx";
 import Login from "./pages/Login.jsx";
@@ -29,6 +30,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
+        <CityProvider>
       <Routes>
         <Route path="/login" element={<Login key="login" />} />
         <Route path="/register" element={<Login key="register" register />} />
@@ -41,6 +43,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+        </CityProvider>
       </AuthProvider>
     </MotionConfig>
   );

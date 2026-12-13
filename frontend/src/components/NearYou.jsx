@@ -1,13 +1,24 @@
-import { useRef, useState } from "react";
+import { LocateFixed } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
-import { CITY_NAMES, isIn, MAX_KM, nearestCity } from "../lib/cities.js";
-import EventGrid from "./EventGrid.jsx";
+import { useCity } from "../lib/CityContext.jsx";
+import { CITY_NAMES, MAX_KM, nearestCity } from "../lib/cities.js";
 
-export default function NearYou({ events, onOpen }) {
-  const [city, setCity] = useState("");
+const POPULAR = ["Mumbai", "Bengaluru", "Delhi", "Pune", "Hyderabad", "Guwahati", "Kolkata", "Chennai"];
+
+export default function NearYou({ eventCities }) {
+  const { city, setCity } = useCity();
   const [message, setMessage] = useState("");
   const picker = useRef(null);
-  const nearby = city ? events.filter((event) => isIn(event, city)) : [];
+  const pickRequest = useLocation().state?.pickCity;
+
+  // The nav's city pill sends the visitor here.
+  useEffect(() => {
+    if (!pickRequest) return;
+    picker.current.focus();
+    picker.current.scrollIntoView?.({ block: "center" });
+  }, [pickRequest]);
 
   function fallBack(reason) {
     setMessage(`${reason} Pick your city instead.`);
@@ -29,34 +40,41 @@ export default function NearYou({ events, onOpen }) {
   }
 
   return (
-    <section aria-labelledby="near-title" className="mx-auto max-w-6xl px-4 py-12">
-      <h2 id="near-title" className="display text-5xl">
-        Near you
-      </h2>
-      <p className="mt-2 max-w-prose text-sm">Your location is matched to a city on this device and never sent.</p>
-      <div className="mt-4 flex flex-wrap items-end gap-4">
-        <button type="button" className="btn" onClick={locate}>
-          Use my location
+    <>
+      <div className="flex flex-wrap items-end gap-3">
+        <button type="button" className="btn btn-acid" onClick={locate}>
+          <LocateFixed aria-hidden="true" className="size-4" />
+          Use My Location
         </button>
         <label className="field-label">
           Your city
-          <select ref={picker} className="field w-56 bg-paper" value={city} onChange={(e) => setCity(e.target.value)}>
-            <option value="">Choose a city</option>
-            {CITY_NAMES.map((name) => (
+          <select ref={picker} className="field w-52" value={city} onChange={(e) => setCity(e.target.value)}>
+            <option value="">All cities</option>
+            {[...new Set([...CITY_NAMES, ...eventCities])].map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
         </label>
+        <p className="pb-2 text-xs text-cream">Matched on this device. Your location is never sent.</p>
+      </div>
+      <div role="group" aria-label="Popular cities" className="mt-3 flex gap-2 overflow-x-auto p-1">
+        {POPULAR.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="chip"
+            aria-pressed={city === name}
+            onClick={() => setCity(city === name ? "" : name)}
+          >
+            {name}
+          </button>
+        ))}
       </div>
       {message && (
-        <p role="status" className="error mt-4">
+        <p role="status" className="error mt-3">
           {message}
         </p>
       )}
-      {city && nearby.length === 0 && (
-        <p className="mt-6 border-2 border-dashed border-ink/40 p-6">No upcoming events in {city} yet.</p>
-      )}
-      <EventGrid events={nearby} onOpen={onOpen} />
-    </section>
+    </>
   );
 }

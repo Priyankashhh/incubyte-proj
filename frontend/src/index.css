@@ -18,6 +18,7 @@
 @layer base {
   :root {
     color-scheme: dark;
+    scroll-padding-top: 6rem; /* the floating nav must not cover a focused control */
   }
   /* The canvas is on <html> and fixed, so no page can show a gap below its content. */
   html {

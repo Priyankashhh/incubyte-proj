@@ -60,7 +60,7 @@ export function nearestCity(latitude, longitude) {
 }
 
 export function isIn(event, cityName) {
-  const [name, , , ...others] = CITIES.find(([city]) => city === cityName);
+  const [name, , , ...others] = CITIES.find(([city]) => city === cityName) ?? [cityName];
   const spelled = (event.city ?? "").trim().toLowerCase();
   return [name, ...others].some((spelling) => spelling.toLowerCase() === spelled);
 }
