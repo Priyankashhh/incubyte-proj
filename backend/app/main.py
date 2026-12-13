@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import auth
 from app.config import get_settings
 from app.database import engine
+from app.errors import register_error_handlers
 from app.models import Base
 
 
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    register_error_handlers(app)
     app.include_router(auth.router)
     app.add_middleware(
         CORSMiddleware,
