@@ -16,6 +16,7 @@ from sqlalchemy import text
 
 from app.database import engine
 from app.main import app
+from app.models import Base
 
 
 @pytest.fixture(scope="session")
@@ -37,3 +38,7 @@ def database_is_reachable():
 def client(database_is_reachable):
     with TestClient(app) as test_client:
         yield test_client
+    # Children first, so foreign keys never block the cleanup.
+    with engine.begin() as connection:
+        for table in reversed(Base.metadata.sorted_tables):
+            connection.execute(table.delete())
