@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { api } from "../api/client.js";
-import { bookingRef, totalFor } from "../lib/format.js";
+import { bookingRef, money, totalFor } from "../lib/format.js";
 
 export default function BookingForm({ event, onChanged }) {
   const [value, setValue] = useState("1");
@@ -45,7 +45,7 @@ export default function BookingForm({ event, onChanged }) {
         />
       </label>
       <p className="my-3 font-mono text-xl font-bold tabular-nums">
-        Total {valid ? totalFor(event.price, tickets) : "0.00"}
+        Total {valid ? totalFor(event.price, tickets) : money(0)}
       </p>
       {error && (
         <p role="alert" className="error mb-3">
