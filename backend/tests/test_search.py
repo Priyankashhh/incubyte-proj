@@ -24,3 +24,10 @@ def test_name_matches_part_of_it_ignoring_case_among_upcoming_events(client, use
     # LIKE wildcards are ordinary characters here.
     assert search(client, user, name="%") == []
     assert search(client, user, name="R_ck") == []
+
+
+def test_venue_matches_part_of_it_ignoring_case(client, user):
+    insert_event(code="A", venue="City Arena")
+    insert_event(code="B", venue="Town Hall")
+
+    assert search(client, user, venue="arena") == ["A"]
