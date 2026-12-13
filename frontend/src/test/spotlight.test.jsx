@@ -25,7 +25,7 @@ test("S5-06 books the artist's show from the spotlight", async () => {
   renderApp("/", { role: "user" });
   const spotlight = within(await screen.findByRole("region", { name: NAME }));
 
-  await user.click(spotlight.getByRole("button", { name: "Book Asha Rao" }));
+  await user.click(spotlight.getByRole("button", { name: "Get Tickets: Asha Rao" }));
 
   expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Event 1" })).toBeTruthy();
 });

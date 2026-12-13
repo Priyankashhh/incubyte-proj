@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "framer-motion";
 import { expect, test } from "vitest";
@@ -31,7 +31,7 @@ test("S5-01 logs in and stores the session", async () => {
   await fillLogin(user, "password123");
 
   expect(await screen.findByRole("region", { name: "Next up" })).toBeTruthy();
-  expect(JSON.parse(localStorage.getItem("session"))).toEqual({ token: "abc", role: "user" });
+  expect(JSON.parse(localStorage.getItem("session"))).toEqual({ token: "abc", role: "user", email: "ana@example.com" });
   expect(calls[0].body).toEqual({ email: "ana@example.com", password: "password123" });
 });
 
@@ -79,21 +79,24 @@ test("S5-02 logs out from the masthead", async () => {
   const user = userEvent.setup();
   renderApp("/", { role: "user" });
 
+  await user.click(screen.getByRole("button", { name: /Profile/ }));
   await user.click(screen.getByRole("button", { name: "Log out" }));
 
   expect(screen.getByRole("button", { name: "Let's Go" })).toBeTruthy();
   expect(localStorage.getItem("session")).toBeNull();
 });
 
+const bar = () => within(screen.getByRole("navigation", { name: "Main" }));
+
 test("S5-10 shows the Admin link to admins only", () => {
   mockApi({ "GET /api/events": [] });
   const { unmount } = renderApp("/", { role: "user" });
-  expect(screen.getByRole("link", { name: "My bookings" })).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
+  expect(bar().getByRole("link", { name: "My bookings" })).toBeTruthy();
+  expect(bar().queryByRole("link", { name: "Admin" })).toBeNull();
   unmount();
 
   renderApp("/", { role: "admin" });
-  expect(screen.getByRole("link", { name: "Admin" })).toBeTruthy();
+  expect(bar().getByRole("link", { name: "Admin" })).toBeTruthy();
 });
 
 test("S5-01 switches between Log In and Sign Up with the segmented toggle", async () => {
@@ -110,14 +113,12 @@ test("S5-01 switches between Log In and Sign Up with the segmented toggle", asyn
   expect(screen.queryByLabelText("Name")).toBeNull();
 });
 
-test("S5-01 the Register button opens the sign-up form", async () => {
+test("S5-01 the Sign Up toggle is the only way to switch modes on the login card", () => {
   mockApi({});
-  const user = userEvent.setup();
   renderApp("/login");
 
-  await user.click(screen.getByRole("button", { name: "Register" }));
-
-  expect(screen.getByRole("button", { name: "Create Pass" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Register" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Sign Up" })).toBeTruthy();
 });
 
 async function adminLogin(role) {

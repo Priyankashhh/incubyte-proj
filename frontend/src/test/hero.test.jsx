@@ -24,7 +24,7 @@ test("S5-03 puts the next event on the main TV and up to three beside it", async
 
   const main = onScreen(wall);
   expect(main.getByRole("heading", { name: "Monsoon Jazz" })).toBeTruthy();
-  for (const text of ["Live on air", "Blue Frog, Pune", "₹750.00", "10 seats left"]) {
+  for (const text of ["Live on air", "Blue Frog, Pune", "₹750", "10 seats left"]) {
     expect(main.getByText(text)).toBeTruthy();
   }
   expect(main.getByRole("button", { name: "Book Now: Monsoon Jazz" }).disabled).toBe(false);
