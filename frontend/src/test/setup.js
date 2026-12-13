@@ -9,6 +9,9 @@ HTMLDialogElement.prototype.close = function () {
   this.removeAttribute("open");
 };
 
+// jsdom has no scrolling either.
+window.scrollTo = () => {};
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
