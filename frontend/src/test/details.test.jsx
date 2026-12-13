@@ -63,7 +63,7 @@ test("S5-07 previews the total and books the chosen number of tickets", async ()
     "GET /api/events": [anEvent({ price: "499.00" })],
     "POST /api/events/1/book": booked(3),
   });
-  const { user, dialog } = await openDetails("Book Event 1");
+  const { user, dialog } = await openDetails("Book Now: Event 1");
   expect(document.activeElement).toBe(count());
 
   await type(user, "3");

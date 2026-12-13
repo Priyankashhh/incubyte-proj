@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 
 import { anEvent, mockApi, renderApp } from "./helpers.jsx";
@@ -23,7 +24,7 @@ test("S5-03 shows ticket cards for the next four upcoming events", async () => {
   for (const text of ["EV-1", "Blue Frog, Pune", "₹750.00", "10 seats left"]) {
     expect(first.getByText(text)).toBeTruthy();
   }
-  expect(first.getByRole("button", { name: "Book Monsoon Jazz" }).disabled).toBe(false);
+  expect(first.getByRole("button", { name: "Book Now: Monsoon Jazz" }).disabled).toBe(false);
   expect(first.getByRole("button", { name: "See more about Monsoon Jazz" })).toBeTruthy();
 });
 
@@ -40,13 +41,28 @@ test("S5-03 stamps sold-out and started events and disables Book", async () => {
   ]);
 
   expect(within(soldOut).getByText("Sold out")).toBeTruthy();
-  expect(within(soldOut).getByRole("button", { name: "Book Event 1" }).disabled).toBe(true);
+  expect(within(soldOut).getByRole("button", { name: "Book Now: Event 1" }).disabled).toBe(true);
   expect(within(gone).getByText("Started")).toBeTruthy();
-  expect(within(gone).getByRole("button", { name: "Book Event 2" }).disabled).toBe(true);
+  expect(within(gone).getByRole("button", { name: "Book Now: Event 2" }).disabled).toBe(true);
 });
 
 test("S5-03 says 1 seat, not 1 seats, for the last one", async () => {
   const [card] = await heroCards([anEvent({ seats_available: 1 })]);
 
   expect(within(card).getByText("1 seat left")).toBeTruthy();
+});
+
+test("S5-03 moves through the spotlight with arrows and indicator pills", async () => {
+  await heroCards([1, 2, 3].map((id) => anEvent({ id })));
+  const user = userEvent.setup();
+  const current = () => screen.getByRole("button", { current: true }).getAttribute("aria-label");
+
+  expect(current()).toBe("Show spotlight 1");
+  await user.click(screen.getByRole("button", { name: "Next spotlight" }));
+  expect(current()).toBe("Show spotlight 2");
+  await user.click(screen.getByRole("button", { name: "Show spotlight 3" }));
+  await user.click(screen.getByRole("button", { name: "Next spotlight" }));
+  expect(current()).toBe("Show spotlight 1");
+  await user.click(screen.getByRole("button", { name: "Previous spotlight" }));
+  expect(current()).toBe("Show spotlight 3");
 });
