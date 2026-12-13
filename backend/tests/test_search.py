@@ -89,3 +89,7 @@ def test_blank_filters_are_ignored(client, user, blank):
     names = ["name", "venue", "city", "category", "date_from", "date_to", "min_price", "max_price"]
 
     assert search(client, user, **dict.fromkeys(names, blank)) == ["A"]
+
+
+def test_search_needs_a_login(client):
+    assert client.get("/api/events/search").status_code == 401
