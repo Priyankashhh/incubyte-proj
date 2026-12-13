@@ -55,6 +55,9 @@ class EventCreate(BaseModel):
 
 
 class EventUpdate(BaseModel):
+    # forbid: seats change only through add-seats, so a silently ignored field would mislead.
+    model_config = ConfigDict(extra="forbid")
+
     # Defaults are not validated: a field may be left out, but a required one cannot be null.
     code: Code = None
     name: Title = None
