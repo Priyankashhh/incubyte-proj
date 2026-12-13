@@ -57,6 +57,7 @@ class EventSearch(BaseModel):
     name: str | None = None
     venue: str | None = None
     city: str | None = None
+    category: Category | None = None
 
 
 class EventResponse(BaseModel):

@@ -21,6 +21,8 @@ def upcoming(db: Session, search: EventSearch | None = None) -> list[Event]:
         if text:
             # autoescape: "%" and "_" typed by a user are not wildcards
             conditions.append(column.icontains(text, autoescape=True))
+    if search.category:
+        conditions.append(Event.category == search.category)
     query = (
         select(Event)
         .where(Event.starts_at > func.now(), *conditions)
