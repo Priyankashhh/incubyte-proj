@@ -47,6 +47,6 @@ def update(db: Session, event_id: int, data: EventUpdate) -> Event:
     event = _get(db, event_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(event, field, value)
-    db.commit()
+    _commit(db)
     db.refresh(event)
     return event
