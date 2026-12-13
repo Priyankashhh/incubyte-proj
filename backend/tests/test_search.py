@@ -93,3 +93,10 @@ def test_blank_filters_are_ignored(client, user, blank):
 
 def test_search_needs_a_login(client):
     assert client.get("/api/events/search").status_code == 401
+
+
+@pytest.mark.parametrize("field", ["name", "venue", "city"])
+def test_unstorable_characters_in_a_search_are_a_422(client, user, field):
+    response = client.get("/api/events/search", params={field: "a\x00b"}, headers=user)
+
+    assert response.status_code == 422
