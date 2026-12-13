@@ -35,7 +35,7 @@ test("S5-06 closing the details returns focus to the button that opened them", a
 
   await user.click(dialog.getByRole("button", { name: "Close" }));
 
-  expect(document.activeElement).toBe(hero.getByRole("button", { name: "See more about Event 1" }));
+  expect(document.activeElement).toBe(within(hero).getByRole("button", { name: "See more about Event 1" }));
 });
 
 test("S5-06 clicking the card itself opens the details", async () => {
