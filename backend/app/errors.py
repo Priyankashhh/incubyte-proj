@@ -72,6 +72,10 @@ class NotBookingOwner(DomainError):
     detail = "You can only cancel your own bookings"
 
 
+class BookingAlreadyCancelled(DomainError):
+    detail = "Booking is already cancelled"
+
+
 class TooManySeats(DomainError):
     detail = "Too many seats for one event"
 

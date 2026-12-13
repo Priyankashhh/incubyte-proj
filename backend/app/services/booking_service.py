@@ -3,7 +3,13 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.errors import BookingNotFound, NotBookingOwner, NotEnoughSeats, TotalTooLarge
+from app.errors import (
+    BookingAlreadyCancelled,
+    BookingNotFound,
+    NotBookingOwner,
+    NotEnoughSeats,
+    TotalTooLarge,
+)
 from app.models import Booking, Event
 from app.repositories import booking_repository
 from app.services import event_service
@@ -40,6 +46,9 @@ def cancel(db: Session, user_id: int, booking_id: int) -> Booking:
         raise BookingNotFound
     if booking.user_id != user_id:
         raise NotBookingOwner
+    if booking.status == "cancelled":
+        raise BookingAlreadyCancelled
+    event_service.require_not_started(booking.event)
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(UTC)
     booking.event.seats_available = Event.seats_available + booking.tickets
