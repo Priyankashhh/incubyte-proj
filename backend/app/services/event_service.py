@@ -1,7 +1,9 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import DuplicateEventCode
+from app.errors import DuplicateEventCode, EventInPast
 from app.models import Event
 from app.repositories import event_repository
 from app.schemas.events import EventCreate
@@ -15,7 +17,13 @@ def _commit(db: Session) -> None:
         raise DuplicateEventCode from None
 
 
+def _require_future(starts_at: datetime) -> None:
+    if starts_at <= datetime.now(UTC):
+        raise EventInPast
+
+
 def create(db: Session, data: EventCreate) -> Event:
+    _require_future(data.starts_at)
     event = Event(**data.model_dump())
     event_repository.add(db, event)
     _commit(db)
