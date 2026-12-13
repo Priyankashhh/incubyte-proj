@@ -57,7 +57,7 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 4 | S4-13 | Concurrent double cancel refunds once | Passing (2 named) | [ ] |
 | 4 | S4-14 | Returning seats cannot overflow the column | Passing (1 named) | [ ] |
 | 4 | S4-15 | A burst of 100 requests does not exhaust the connection pool | Passing (1 named) | [ ] |
-| 5 | S5-01 | Register and login in the ticket theme | Passing (3 named) | [ ] |
+| 5 | S5-01 | Register and login | Passing (3 named) | [ ] |
 | 5 | S5-02 | Auth wall and 401 redirect | Passing (3 named) | [ ] |
 | 5 | S5-03 | Hero with 3 to 4 ticket cards, Book and See More | Passing (4 named) | [ ] |
 | 5 | S5-04 | Geolocation with manual city fallback | Passing (3 named) | [ ] |
@@ -69,7 +69,7 @@ Only the project owner ticks the manual boxes, here and in the stage spec. Updat
 | 5 | S5-10 | Admin CRUD and add seats | Passing (6 named) | [ ] |
 | 5 | S5-11 | Server error messages shown | Passing (3 named) | [ ] |
 | 5 | S5-12 | Cold-start loading state | Passing (3 named) | [ ] |
-| 5 | S5-13 | Editorial print-ticket look, responsive | None (manual only) | [ ] |
+| 5 | S5-13 | Maroon poster-collage look, responsive | None (manual only) | [ ] |
 | 6 | S6-01 | CI is green | TBD (Stage 6) | [ ] |
 | 6 | S6-02 | CORS allows the frontend, with or without a trailing slash | TBD (Stage 6) | [ ] |
 | 6 | S6-03 | Database live on Neon | None (manual only) | [ ] |
