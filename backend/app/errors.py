@@ -31,6 +31,33 @@ class NotAdmin(DomainError):
     detail = "Admin access required"
 
 
+class DuplicateEventCode(DomainError):
+    status_code = 409
+    detail = "Event code is already in use"
+
+
+class EventInPast(DomainError):
+    detail = "Event start time must be in the future"
+
+
+class EventNotFound(DomainError):
+    status_code = 404
+    detail = "Event not found"
+
+
+class EventAlreadyStarted(DomainError):
+    detail = "Event has already started"
+
+
+class EventHasBookings(DomainError):
+    status_code = 409
+    detail = "Event has bookings and cannot be deleted"
+
+
+class TooManySeats(DomainError):
+    detail = "Too many seats for one event"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     def domain_error(request: Request, error: DomainError) -> JSONResponse:
