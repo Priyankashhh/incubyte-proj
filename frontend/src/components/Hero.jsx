@@ -1,4 +1,4 @@
-import TicketCard from "./TicketCard.jsx";
+import EventGrid from "./EventGrid.jsx";
 
 export default function Hero({ events, onOpen }) {
   return (
@@ -13,13 +13,7 @@ export default function Hero({ events, onOpen }) {
             No upcoming events yet. New shows are announced here first.
           </p>
         )}
-        <ul className="mt-10 grid gap-6 lg:grid-cols-2">
-          {events?.slice(0, 4).map((event) => (
-            <li key={event.id}>
-              <TicketCard event={event} onOpen={onOpen} />
-            </li>
-          ))}
-        </ul>
+        <EventGrid events={events?.slice(0, 4) ?? []} onOpen={onOpen} />
       </div>
     </section>
   );

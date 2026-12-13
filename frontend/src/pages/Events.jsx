@@ -2,21 +2,45 @@ import { useState } from "react";
 
 import EventDetails from "../components/EventDetails.jsx";
 import Hero from "../components/Hero.jsx";
+import SearchSection from "../components/SearchSection.jsx";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function Events() {
   const { data: events, reload } = useLoad("/api/events");
+  const [query, setQuery] = useState("");
+  const results = useLoad(query ? `/api/events/search?${query}` : null);
   const [selected, setSelected] = useState(null);
+
+  const open = (event, { book } = {}) => setSelected({ event, book });
+  const cities = [...new Set(events?.map((event) => event.city).filter(Boolean))].sort();
+
+  function search(next) {
+    setQuery(next);
+    results.reload(); // the same filters again still asks the server
+  }
+
+  function refresh() {
+    reload();
+    results.reload();
+  }
 
   return (
     <>
-      <Hero events={events} onOpen={(event, { book } = {}) => setSelected({ event, book })} />
+      <Hero events={events} onOpen={open} />
+      <SearchSection
+        cities={cities}
+        events={query ? results.data : events}
+        error={query ? results.error : undefined}
+        filtered={Boolean(query)}
+        onSearch={search}
+        onOpen={open}
+      />
       {selected && (
         <EventDetails
           // The reloaded copy, or the last one seen if the event has left the list.
           event={events?.find((event) => event.id === selected.event.id) ?? selected.event}
           book={selected.book}
-          onChanged={reload}
+          onChanged={refresh}
           onClose={() => setSelected(null)}
         />
       )}
