@@ -73,3 +73,12 @@ def delete(db: Session, event_id: int) -> None:
     except IntegrityError:
         # The foreign key decides, so a booking made at the same moment cannot slip through.
         raise EventHasBookings from None
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    event = _get(db, event_id)
+    # Added inside the database, so two simultaneous requests cannot overwrite each other.
+    event.seats_available = Event.seats_available + seats
+    db.commit()
+    db.refresh(event)
+    return event

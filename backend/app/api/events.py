@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user, require_admin
 from app.database import get_db
 from app.models import Event
-from app.schemas.events import EventCreate, EventResponse, EventSearch, EventUpdate
+from app.schemas.events import (
+    AddSeatsRequest,
+    EventCreate,
+    EventResponse,
+    EventSearch,
+    EventUpdate,
+)
 from app.services import event_service
 
 # The database id is a 32-bit integer; anything larger would crash the query.
@@ -46,3 +52,10 @@ def update_event(
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=admin_only)
 def delete_event(event_id: EventId, db: Annotated[Session, Depends(get_db)]) -> None:
     event_service.delete(db, event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: EventId, body: AddSeatsRequest, db: Annotated[Session, Depends(get_db)]
+) -> Event:
+    return event_service.add_seats(db, event_id, body.seats)

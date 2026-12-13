@@ -70,6 +70,10 @@ class EventUpdate(BaseModel):
     artist_bio: Bio | None = None
 
 
+class AddSeatsRequest(BaseModel):
+    seats: int
+
+
 class EventSearch(BaseModel):
     name: Title | None = None
     venue: Title | None = None
