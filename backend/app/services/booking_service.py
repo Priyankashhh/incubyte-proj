@@ -41,17 +41,21 @@ def list_for(db: Session, user_id: int) -> list[Booking]:
 
 
 def cancel(db: Session, user_id: int, booking_id: int) -> Booking:
-    booking = booking_repository.get_by_id(db, booking_id)
-    if booking is None:
+    event_id = booking_repository.event_id_of(db, booking_id)
+    if event_id is None:
         raise BookingNotFound
+    # Lock order everywhere: the event row first, then the booking row. No deadlocks.
+    event = event_service.get_event(db, event_id, lock=True)
+    booking = booking_repository.get_by_id(db, booking_id, lock=True)
+    # Checked under both locks, so a second cancel sees the first one's result.
     if booking.user_id != user_id:
         raise NotBookingOwner
     if booking.status == "cancelled":
         raise BookingAlreadyCancelled
-    event_service.require_not_started(booking.event)
+    event_service.require_not_started(event)
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(UTC)
-    event_service.give_seats(booking.event, booking.tickets)
+    event_service.give_seats(event, booking.tickets)
     db.flush()
     db.refresh(booking)
     db.commit()
