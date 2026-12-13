@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.errors import NotEnoughSeats, TotalTooLarge
+from app.errors import BookingNotFound, NotBookingOwner, NotEnoughSeats, TotalTooLarge
 from app.models import Booking, Event
 from app.repositories import booking_repository
 from app.services import event_service
@@ -36,6 +36,10 @@ def list_for(db: Session, user_id: int) -> list[Booking]:
 
 def cancel(db: Session, user_id: int, booking_id: int) -> Booking:
     booking = booking_repository.get_by_id(db, booking_id)
+    if booking is None:
+        raise BookingNotFound
+    if booking.user_id != user_id:
+        raise NotBookingOwner
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(UTC)
     booking.event.seats_available = Event.seats_available + booking.tickets

@@ -62,6 +62,16 @@ class TotalTooLarge(DomainError):
     detail = "Booking total is too large"
 
 
+class BookingNotFound(DomainError):
+    status_code = 404
+    detail = "Booking not found"
+
+
+class NotBookingOwner(DomainError):
+    status_code = 403
+    detail = "You can only cancel your own bookings"
+
+
 class TooManySeats(DomainError):
     detail = "Too many seats for one event"
 
