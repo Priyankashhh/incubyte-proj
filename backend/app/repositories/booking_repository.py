@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models import Booking
 
@@ -11,6 +11,7 @@ def add(db: Session, booking: Booking) -> None:
 def for_user(db: Session, user_id: int) -> list[Booking]:
     query = (
         select(Booking)
+        .options(joinedload(Booking.event))
         .where(Booking.user_id == user_id)
         .order_by(Booking.booked_at.desc(), Booking.id.desc())
     )
