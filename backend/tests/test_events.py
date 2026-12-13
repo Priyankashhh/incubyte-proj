@@ -231,3 +231,15 @@ def test_an_admin_adds_seats(client, admin):
     assert response.status_code == 200
     assert response.json() == {**event, "seats_available": 15}
     assert add_seats(client, admin, 999999, 5).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "seats",
+    [0, -1, 2.5, "2", True, None, 3_000_000_000],
+    ids=["zero", "negative", "fraction", "string", "bool", "null", "huge"],
+)
+def test_an_invalid_seat_count_is_a_422_and_changes_nothing(client, admin, seats):
+    event = create(client, admin).json()
+
+    assert add_seats(client, admin, event["id"], seats).status_code == 422
+    assert client.get("/api/events", headers=admin).json() == [event]
