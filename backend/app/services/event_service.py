@@ -55,7 +55,8 @@ def _require_not_started(event: Event) -> None:
 
 
 def update(db: Session, event_id: int, data: EventUpdate) -> Event:
-    event = _get(db, event_id)
+    # Locked so a simultaneous delete cannot remove the row halfway through.
+    event = _get(db, event_id, lock=True)
     _require_not_started(event)
     if data.starts_at:
         _require_future(data.starts_at)

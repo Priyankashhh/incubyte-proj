@@ -3,12 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import pytest
-from sqlalchemy import event as sqlalchemy_event
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 
 from app.database import engine
-
 from tests.helpers import (
     auth_headers,
     days_from_now,
