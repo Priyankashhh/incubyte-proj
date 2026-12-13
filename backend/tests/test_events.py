@@ -252,3 +252,11 @@ def test_seats_cannot_be_added_to_a_started_event(client, admin):
 
     assert response.status_code == 400
     assert response.json() == {"detail": "Event has already started"}
+
+
+@pytest.mark.parametrize("role, status", [(None, 401), ("user", 403)], ids=["anonymous", "user"])
+def test_only_an_admin_can_add_seats(client, role, status):
+    event_id = insert_event()
+    headers = auth_headers(client, role) if role else {}
+
+    assert add_seats(client, headers, event_id, 5).status_code == status
