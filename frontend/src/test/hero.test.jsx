@@ -44,3 +44,9 @@ test("S5-03 stamps sold-out and started events and disables Book", async () => {
   expect(within(gone).getByText("Started")).toBeTruthy();
   expect(within(gone).getByRole("button", { name: "Book Event 2" }).disabled).toBe(true);
 });
+
+test("S5-03 says 1 seat, not 1 seats, for the last one", async () => {
+  const [card] = await heroCards([anEvent({ seats_available: 1 })]);
+
+  expect(within(card).getByText("1 seat left")).toBeTruthy();
+});
