@@ -4,6 +4,7 @@ import EventDetails from "../components/EventDetails.jsx";
 import Hero from "../components/Hero.jsx";
 import NearYou from "../components/NearYou.jsx";
 import SearchSection from "../components/SearchSection.jsx";
+import Spotlight from "../components/Spotlight.jsx";
 import { useLoad } from "../lib/useLoad.js";
 
 export default function Events() {
@@ -37,6 +38,7 @@ export default function Events() {
         onSearch={search}
         onOpen={open}
       />
+      <Spotlight events={events ?? []} />
       {selected && (
         <EventDetails
           // The reloaded copy, or the last one seen if the event has left the list.
