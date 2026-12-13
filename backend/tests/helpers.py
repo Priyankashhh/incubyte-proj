@@ -1,0 +1,36 @@
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import text
+
+from app.database import engine
+from tests.test_auth import login, register
+
+
+def auth_headers(client, role="user"):
+    """Registers an account, gives it the role and returns its Authorization header."""
+    email = f"{role}@example.com"
+    register(client, email=email)
+    with engine.begin() as connection:
+        connection.execute(
+            text("UPDATE users SET role = :role WHERE email = :email"),
+            {"role": role, "email": email},
+        )
+    token = login(client, email=email).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def days_from_now(days):
+    return (datetime.now(UTC) + timedelta(days=days)).isoformat()
+
+
+def event_body(**overrides):
+    return {
+        "code": "ROCK-1",
+        "name": "Rock Night",
+        "venue": "City Arena",
+        "category": "concert",
+        "starts_at": days_from_now(7),
+        "price": "499.00",
+        "seats_available": 100,
+        **overrides,
+    }
