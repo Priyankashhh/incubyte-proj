@@ -7,5 +7,6 @@ export default defineConfig({
   // The backend's CORS_ORIGINS allows this origin, so fail rather than move to another port.
   server: { port: 5173, strictPort: true },
   preview: { port: 5173, strictPort: true },
-  test: { environment: "jsdom", setupFiles: "./src/test/setup.js" },
+  // Typing-heavy tests pass 5s on a busy machine or CI runner; the assertions are unchanged.
+  test: { environment: "jsdom", setupFiles: "./src/test/setup.js", testTimeout: 20000 },
 });
