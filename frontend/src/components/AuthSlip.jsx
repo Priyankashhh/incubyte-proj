@@ -1,24 +1,44 @@
-/** Box-office poster with a ticket slip printing out of the dispenser; holds the auth forms. */
-export default function AuthSlip({ title, children }) {
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+
+import CollageCanvas from "./CollageCanvas.jsx";
+
+const TABS = [
+  { to: "/login", label: "Log In" },
+  { to: "/register", label: "Sign Up" },
+];
+
+/** Poster collage beside a frosted-glass card holding the auth forms. */
+export default function AuthSlip({ current, children }) {
   return (
-    <main className="on-red flex min-h-screen flex-col items-center bg-crimson px-4 py-10">
-      <p className="display text-center text-6xl text-paper sm:text-8xl">
-        You are
-        <br />
-        invited
-      </p>
-      <div className="mt-8 w-full max-w-md">
-        <div className="relative z-10 rounded-lg border border-black/20 bg-linear-to-b from-neutral-200 to-neutral-400 p-4 shadow-lg">
-          <div className="h-2.5 rounded-full bg-ink" />
-        </div>
-        <div className="-mt-5 overflow-hidden px-5">
-          <div className="paper serrated print bg-paper px-6 pt-10 pb-12">
-            <h1 className="display mb-6 border-b-2 border-ink pb-3 text-center text-4xl">{title}</h1>
-            {children}
-          </div>
-        </div>
+    <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-4 py-6 lg:grid-cols-[1.1fr_1fr]">
+      <CollageCanvas />
+      <div className="glass mx-auto w-full max-w-md rounded-3xl p-6 sm:p-8">
+        <p className="font-mono text-sm font-bold text-acid" translate="no">
+          ADMIT ONE
+        </p>
+        <h1 className="headline mt-2 text-4xl sm:text-5xl">Your night starts here</h1>
+        <p className="mt-3 text-cream">
+          <span className="font-bold text-acid">Gigs</span>, <span className="font-bold text-acid">theatre</span> and{" "}
+          <span className="font-bold text-acid">match days</span>, with your pass on your phone.
+        </p>
+        <nav aria-label="Account" className="mt-6 grid grid-cols-2 rounded-full border border-white/15 bg-night/60 p-1">
+          {TABS.map((tab) => (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              aria-current={tab.to === current ? "page" : undefined}
+              className={`relative rounded-full py-2 text-center text-sm font-bold ${tab.to === current ? "text-ink" : "text-cream"}`}
+            >
+              {tab.to === current && (
+                <motion.span layoutId="auth-tab" className="absolute inset-0 rounded-full bg-acid" />
+              )}
+              <span className="relative">{tab.label}</span>
+            </Link>
+          ))}
+        </nav>
+        {children}
       </div>
-      <p className="mt-6 font-mono text-sm font-bold text-paper">ADMIT ONE</p>
     </main>
   );
 }

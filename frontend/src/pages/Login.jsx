@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../api/client.js";
@@ -7,9 +7,9 @@ import AuthSlip from "../components/AuthSlip.jsx";
 import Waking from "../components/Waking.jsx";
 import { useSlow } from "../lib/useSlow.js";
 
-/** One slip for both forms; `register` adds the name field and creates the account first. */
+/** One card for both forms; `register` adds the name field and creates the account first. */
 export default function Login({ register = false }) {
-  const action = register ? "Create account" : "Log in";
+  const action = register ? "Create Pass" : "Let's Go";
   const { session, login } = useAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,8 +34,8 @@ export default function Login({ register = false }) {
   }
 
   return (
-    <AuthSlip title={action}>
-      <form onSubmit={submit} className="space-y-4">
+    <AuthSlip current={register ? "/register" : "/login"}>
+      <form onSubmit={submit} className="mt-5 space-y-4">
         {register && (
           <label className="field-label">
             Name
@@ -63,16 +63,10 @@ export default function Login({ register = false }) {
             {error}
           </p>
         )}
-        <button className="btn btn-red w-full" disabled={busy}>
+        <button className="btn btn-acid w-full text-base" disabled={busy}>
           {busy ? "Please wait…" : action}
         </button>
       </form>
-      <p className="mt-5 text-center text-sm">
-        {register ? "Already have an account? " : "New here? "}
-        <Link className="font-bold underline" to={register ? "/login" : "/register"}>
-          {register ? "Log in" : "Create an account"}
-        </Link>
-      </p>
     </AuthSlip>
   );
 }
