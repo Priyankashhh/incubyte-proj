@@ -78,13 +78,18 @@ def delete(db: Session, event_id: int) -> None:
         raise EventHasBookings from None
 
 
-def add_seats(db: Session, event_id: int, seats: int) -> Event:
-    event = get_event(db, event_id, lock=True)
-    require_not_started(event)
+def give_seats(event: Event, seats: int) -> None:
+    """Adds seats to an event whose row the caller has locked."""
     # The column is a 32-bit integer; the row lock keeps this check true until commit.
     if event.seats_available + seats > 2**31 - 1:
         raise TooManySeats
     # Added inside the database, so two simultaneous requests cannot overwrite each other.
     event.seats_available = Event.seats_available + seats
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    event = get_event(db, event_id, lock=True)
+    require_not_started(event)
+    give_seats(event, seats)
     _save(db, event)
     return event

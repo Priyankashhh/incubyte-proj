@@ -10,7 +10,7 @@ from app.errors import (
     NotEnoughSeats,
     TotalTooLarge,
 )
-from app.models import Booking, Event
+from app.models import Booking
 from app.repositories import booking_repository
 from app.services import event_service
 
@@ -51,7 +51,7 @@ def cancel(db: Session, user_id: int, booking_id: int) -> Booking:
     event_service.require_not_started(booking.event)
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(UTC)
-    booking.event.seats_available = Event.seats_available + booking.tickets
+    event_service.give_seats(booking.event, booking.tickets)
     db.flush()
     db.refresh(booking)
     db.commit()
