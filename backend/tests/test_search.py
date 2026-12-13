@@ -53,3 +53,15 @@ def test_an_unknown_category_is_a_422(client, user):
     response = client.get("/api/events/search", params={"category": "con"}, headers=user)
 
     assert response.status_code == 422
+
+
+def test_the_date_range_covers_whole_days(client, user):
+    insert_event(code="DAY1", starts_at="2099-03-01T23:30:00+00:00")
+    insert_event(code="DAY2", starts_at="2099-03-02T00:00:00+00:00")
+    insert_event(code="DAY3", starts_at="2099-03-03T23:59:59+00:00")
+
+    assert search(client, user, date_from="2099-03-02") == ["DAY2", "DAY3"]
+    assert search(client, user, date_to="2099-03-01") == ["DAY1"]
+    assert search(client, user, date_from="2099-03-02", date_to="2099-03-02") == ["DAY2"]
+    # The last representable day must not overflow.
+    assert search(client, user, date_to="9999-12-31") == ["DAY1", "DAY2", "DAY3"]
