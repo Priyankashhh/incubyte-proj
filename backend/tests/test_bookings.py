@@ -63,3 +63,22 @@ def test_an_invalid_ticket_count_is_a_422_and_changes_nothing(client, user, body
     assert response.status_code == 422
     assert seats_of(client, user) == 10
     assert count_bookings() == 0
+
+
+@pytest.mark.parametrize("available, asked", [(0, 1), (3, 4)], ids=["sold-out", "too-many"])
+def test_booking_more_than_is_available_is_refused(client, user, available, asked):
+    event_id = insert_event(seats_available=available)
+
+    response = book(client, user, event_id, asked)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Not enough seats available"}
+    assert seats_of(client, user) == available
+    assert count_bookings() == 0
+
+
+def test_the_last_seats_can_be_booked(client, user):
+    event_id = insert_event(seats_available=3)
+
+    assert book(client, user, event_id, 3).status_code == 201
+    assert seats_of(client, user) == 0
